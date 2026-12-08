@@ -1,0 +1,3482 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "系统与存储",
+  "project_subdirection": "畸形字节流对抗编解码",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "有实际词义投影、闭合别名图、清单校验和可靠的读写入口，新交付可复读。",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/graph.py",
+        "lexmortise/lookup.py",
+        "lexmortise/export.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "验证的尾签、压缩块与别名拒绝均符合约定，未找到达到入题难度的当前缺陷。",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/walkthrough.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "已有上传映射、核验与多个消费入口，离线复用解析或隔离语义消费均有源内依据。本轮分配 0。",
+      "source_anchors": [
+        "lexmortise/intake.py",
+        "lexmortise/decode.py",
+        "lexmortise/routes.py",
+        "lexmortise/lookup.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "前缀、结构对照和批收都有稳定旧行为及相应输入。",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/compare.py",
+        "lexmortise/receiving.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "只有标准库及两代均已实现的词包格式，当前无明确必须迁移的依赖或接口目标。",
+      "source_anchors": [
+        "lexmortise/compression.py",
+        "lexmortise/layout.py",
+        "lexmortise/header.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "真实 codec 与发布端可用结构错误、词义错误和合法样本共同复核。",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/blocks.py",
+        "lexmortise/graph.py",
+        "lexmortise/walkthrough.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "现有格式和 HTTP 资料可作为设备接入规范的事实来源，仍缺两端联调及签收资料。",
+      "source_anchors": [
+        "lexmortise/layout.py",
+        "lexmortise/rows.py",
+        "lexmortise/transport.py",
+        "lexmortise/walkthrough.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "尾签、语义图和块布局能用真样本比较低内存设备的显示前验证方案。",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/graph.py",
+        "lexmortise/blocks.py",
+        "lexmortise/inspection.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "外层和内层拒绝位置口径不同，可对接收差异做归因。本轮共享分析位分配给技术讨论。",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/blocks.py",
+        "lexmortise/cursor.py"
+      ]
+    },
+    "部署运维": {
+      "status": "unsupported",
+      "reason": "当前面向本机回环和合成样包，未定义业务在线部署或跨实例运行要求。",
+      "source_anchors": [
+        "lexmortise/server.py",
+        "lexmortise/transport.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "探索资料处理后，本项目可验证的交付集中在术语二进制功能、验收或接入维护。",
+      "source_anchors": [
+        "lexmortise/routes.py",
+        "lexmortise/export.py",
+        "lexmortise/inspection.py"
+      ]
+    }
+  },
+  "entities": [
+    {
+      "id": "restart",
+      "label": "重启块首键",
+      "invariants": [
+        "每块首键从零前缀建起"
+      ]
+    },
+    {
+      "id": "compressed",
+      "label": "压缩块结束",
+      "invariants": [
+        "压缩数据必须是一条完整流"
+      ]
+    },
+    {
+      "id": "source",
+      "label": "源语言槽",
+      "invariants": [
+        "直接词始终可返回源文本"
+      ]
+    },
+    {
+      "id": "path",
+      "label": "间接别名",
+      "invariants": [
+        "图闭合且输出使用最终条目"
+      ]
+    },
+    {
+      "id": "wire",
+      "label": "整包字节身份",
+      "invariants": [
+        "字节身份只能归属同一完整快照"
+      ]
+    },
+    {
+      "id": "semantic",
+      "label": "词义身份",
+      "invariants": [
+        "语言和词条相同则语义身份相同"
+      ]
+    },
+    {
+      "id": "projection",
+      "label": "语言附件",
+      "invariants": [
+        "所有行输出终点及实际语言"
+      ]
+    },
+    {
+      "id": "receive",
+      "label": "批收成员",
+      "invariants": [
+        "逐件结果独立且保持原序"
+      ]
+    },
+    {
+      "id": "parallel",
+      "label": "接单资源",
+      "invariants": [
+        "接单槽随请求完成而回收"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "id": "wire",
+      "subject": "wire",
+      "states": [
+        "接收",
+        "验签通过",
+        "整包已核验",
+        "拒绝"
+      ],
+      "transitions": [
+        {
+          "from": "接收",
+          "to": "验签通过"
+        },
+        {
+          "from": "验签通过",
+          "to": "整包已核验"
+        },
+        {
+          "from": "接收",
+          "to": "拒绝"
+        },
+        {
+          "from": "验签通过",
+          "to": "拒绝"
+        }
+      ],
+      "invariants": [
+        "字节身份只能归属同一完整快照"
+      ]
+    },
+    {
+      "id": "restart",
+      "subject": "restart",
+      "states": [
+        "已声明",
+        "已展开",
+        "记录已验证",
+        "拒绝"
+      ],
+      "transitions": [
+        {
+          "from": "已声明",
+          "to": "已展开"
+        },
+        {
+          "from": "已展开",
+          "to": "记录已验证"
+        },
+        {
+          "from": "已声明",
+          "to": "拒绝"
+        },
+        {
+          "from": "已展开",
+          "to": "拒绝"
+        }
+      ],
+      "invariants": [
+        "每块首键从零前缀建起"
+      ]
+    },
+    {
+      "id": "path",
+      "subject": "path",
+      "states": [
+        "未追踪",
+        "追踪中",
+        "抵达直接词",
+        "拒绝"
+      ],
+      "transitions": [
+        {
+          "from": "未追踪",
+          "to": "追踪中"
+        },
+        {
+          "from": "追踪中",
+          "to": "抵达直接词"
+        },
+        {
+          "from": "未追踪",
+          "to": "拒绝"
+        },
+        {
+          "from": "追踪中",
+          "to": "拒绝"
+        }
+      ],
+      "invariants": [
+        "图闭合且输出使用最终条目"
+      ]
+    },
+    {
+      "id": "projection",
+      "subject": "projection",
+      "states": [
+        "等待核验",
+        "已投影",
+        "已交付"
+      ],
+      "transitions": [
+        {
+          "from": "等待核验",
+          "to": "已投影"
+        },
+        {
+          "from": "已投影",
+          "to": "已交付"
+        }
+      ],
+      "invariants": [
+        "所有行输出终点及实际语言"
+      ]
+    },
+    {
+      "id": "parallel",
+      "subject": "parallel",
+      "states": [
+        "候选连接",
+        "占用请求槽",
+        "已回收"
+      ],
+      "transitions": [
+        {
+          "from": "候选连接",
+          "to": "占用请求槽"
+        },
+        {
+          "from": "占用请求槽",
+          "to": "已回收"
+        }
+      ],
+      "invariants": [
+        "接单槽随请求完成而回收"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "family": "capacity",
+      "occupied_by": [
+        "key-window",
+        "compressed"
+      ],
+      "available": true
+    },
+    {
+      "family": "error_propagation",
+      "occupied_by": [
+        "restart",
+        "cycle",
+        "receive"
+      ],
+      "available": true
+    },
+    {
+      "family": "policy_rules",
+      "occupied_by": [
+        "source"
+      ],
+      "available": true
+    },
+    {
+      "family": "lineage",
+      "occupied_by": [
+        "fallback",
+        "path"
+      ],
+      "available": true
+    },
+    {
+      "family": "snapshot_consistency",
+      "occupied_by": [
+        "wire",
+        "offset"
+      ],
+      "available": true
+    },
+    {
+      "family": "versioning_audit",
+      "occupied_by": [
+        "semantic",
+        "structure",
+        "repack"
+      ],
+      "available": true
+    },
+    {
+      "family": "export_freeze",
+      "occupied_by": [
+        "projection"
+      ],
+      "available": true
+    },
+    {
+      "family": "concurrency",
+      "occupied_by": [
+        "parallel"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "key-window",
+      "label": "键前缀范围",
+      "anchor": "lexmortise/browse.py",
+      "distinct_outcome": "返回可重计的总量和有界首段",
+      "workflow_id": "browse",
+      "entry": "POST /lexmortise/api/browse",
+      "description": "按字节有序且可跨块时，前缀上界保持末尾键的唯一性。可由返回可重计的总量和有界首段复核。",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/rows.py",
+        "lexmortise/decode.py"
+      ]
+    },
+    {
+      "id": "restart",
+      "label": "重启块首键",
+      "anchor": "lexmortise/prefix.py",
+      "distinct_outcome": "局部展开偏移越界可辨",
+      "workflow_id": "blocks",
+      "entry": "POST /lexmortise/api/blocks",
+      "description": "没有之前的键时，每块首键从零前缀建起。可由局部展开偏移越界可辨复核。",
+      "source_anchors": [
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py",
+        "lexmortise/blocks.py"
+      ]
+    },
+    {
+      "id": "compressed",
+      "label": "压缩块结束",
+      "anchor": "lexmortise/compression.py",
+      "distinct_outcome": "结尾与多余字节单独拒绝",
+      "workflow_id": "blocks",
+      "entry": "POST /lexmortise/api/blocks",
+      "description": "展开长度正好匹配时，压缩数据必须是一条完整流。可由结尾与多余字节单独拒绝复核。",
+      "source_anchors": [
+        "lexmortise/compression.py",
+        "lexmortise/blocks.py",
+        "lexmortise/decode.py"
+      ]
+    },
+    {
+      "id": "source",
+      "label": "源语言槽",
+      "anchor": "lexmortise/rows.py",
+      "distinct_outcome": "实际语言和回退覆盖可追踪",
+      "workflow_id": "coverage",
+      "entry": "POST /lexmortise/api/coverage",
+      "description": "直接词缺其他语言时，直接词始终可返回源文本。可由实际语言和回退覆盖可追踪复核。",
+      "source_anchors": [
+        "lexmortise/rows.py",
+        "lexmortise/manifest.py",
+        "lexmortise/coverage.py"
+      ]
+    },
+    {
+      "id": "fallback",
+      "label": "请求语言选择",
+      "anchor": "lexmortise/lookup.py",
+      "distinct_outcome": "日文请求会返回英文",
+      "workflow_id": "lookup",
+      "entry": "POST /lexmortise/api/lookup",
+      "description": "终点未存请求语言时，回退发生在终点且有标记。可由日文请求会返回英文复核。",
+      "source_anchors": [
+        "lexmortise/lookup.py",
+        "lexmortise/graph.py",
+        "lexmortise/routes.py"
+      ]
+    },
+    {
+      "id": "path",
+      "label": "间接别名",
+      "anchor": "lexmortise/graph.py",
+      "distinct_outcome": "shortcut.lock 的有效键为 door.lock",
+      "workflow_id": "lookup",
+      "entry": "POST /lexmortise/api/lookup",
+      "description": "终点跨越多个条目时，图闭合且输出使用最终条目。可由shortcut.lock 的有效键为 door.lock复核。",
+      "source_anchors": [
+        "lexmortise/graph.py",
+        "lexmortise/model.py",
+        "lexmortise/lookup.py"
+      ]
+    },
+    {
+      "id": "cycle",
+      "label": "循环引用",
+      "anchor": "lexmortise/manifest.py",
+      "distinct_outcome": "拒绝码 alias_cycle 且无附件",
+      "workflow_id": "compile",
+      "entry": "POST /lexmortise/api/compile",
+      "description": "清单内引用成环时，任何成环不能制为词包。可由拒绝码 alias_cycle 且无附件复核。",
+      "source_anchors": [
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py",
+        "lexmortise/build.py"
+      ]
+    },
+    {
+      "id": "wire",
+      "label": "整包字节身份",
+      "anchor": "lexmortise/decode.py",
+      "distinct_outcome": "旧版与新版有各自字节身份",
+      "workflow_id": "inspect",
+      "entry": "POST /lexmortise/api/inspect",
+      "description": "尾签收全且验证完成时，字节身份只能归属同一完整快照。可由旧版与新版有各自字节身份复核。",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/inspection.py"
+      ]
+    },
+    {
+      "id": "semantic",
+      "label": "词义身份",
+      "anchor": "lexmortise/integrity.py",
+      "distinct_outcome": "结构对照仍为相同",
+      "workflow_id": "compare",
+      "entry": "POST /lexmortise/api/compare",
+      "description": "不同重启宽度或版本时，语言和词条相同则语义身份相同。可由结构对照仍为相同复核。",
+      "source_anchors": [
+        "lexmortise/integrity.py",
+        "lexmortise/compare.py",
+        "lexmortise/decode.py"
+      ]
+    },
+    {
+      "id": "structure",
+      "label": "直接结构变更",
+      "anchor": "lexmortise/compare.py",
+      "distinct_outcome": "只把直接条目标成改动",
+      "workflow_id": "compare",
+      "entry": "POST /lexmortise/api/compare",
+      "description": "一个源条目被改译时，基线按键比较实际结构。可由只把直接条目标成改动复核。",
+      "source_anchors": [
+        "lexmortise/compare.py",
+        "lexmortise/decode.py",
+        "lexmortise/examples.py"
+      ]
+    },
+    {
+      "id": "projection",
+      "label": "语言附件",
+      "anchor": "lexmortise/export.py",
+      "distinct_outcome": "内容包含可复核的回退证据",
+      "workflow_id": "csv",
+      "entry": "POST /lexmortise/api/csv",
+      "description": "整包通过且语言已声明时，所有行输出终点及实际语言。可由内容包含可复核的回退证据复核。",
+      "source_anchors": [
+        "lexmortise/export.py",
+        "lexmortise/lookup.py",
+        "lexmortise/routes.py"
+      ]
+    },
+    {
+      "id": "repack",
+      "label": "重封契约",
+      "anchor": "lexmortise/build.py",
+      "distinct_outcome": "可复核的新版本字节附带稳定语义",
+      "workflow_id": "repack",
+      "entry": "POST /lexmortise/api/repack",
+      "description": "写出不同块配置后时，交付前复读保持词义身份。可由可复核的新版本字节附带稳定语义复核。",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/encode.py",
+        "lexmortise/header.py"
+      ]
+    },
+    {
+      "id": "offset",
+      "label": "载荷字节边界",
+      "anchor": "lexmortise/inspection.py",
+      "distinct_outcome": "尾签位置与末块边界可对照",
+      "workflow_id": "blocks",
+      "entry": "POST /lexmortise/api/blocks",
+      "description": "已核验块时，块图的载荷位置对应原包范围。可由尾签位置与末块边界可对照复核。",
+      "source_anchors": [
+        "lexmortise/inspection.py",
+        "lexmortise/layout.py",
+        "lexmortise/blocks.py"
+      ]
+    },
+    {
+      "id": "receive",
+      "label": "批收成员",
+      "anchor": "lexmortise/receiving.py",
+      "distinct_outcome": "坏词包两侧的合法件都可放行",
+      "workflow_id": "receive",
+      "entry": "POST /lexmortise/api/receive",
+      "description": "合法和非法词包混合时，逐件结果独立且保持原序。可由坏词包两侧的合法件都可放行复核。",
+      "source_anchors": [
+        "lexmortise/receiving.py",
+        "lexmortise/intake.py",
+        "lexmortise/routes.py"
+      ]
+    }
+  ],
+  "tension_points": [
+    {
+      "id": "compile",
+      "workflow_id": "compile",
+      "description": "只验证清单不能保证制出的词包满足版本与块边界，复读仍须保留词义。",
+      "tradeoff": "只验证清单不能保证制出的词包满足版本与块边界，复读仍须保留词义。",
+      "observable_failure": "循环别名拒绝",
+      "source_anchors": [
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py",
+        "lexmortise/build.py"
+      ]
+    },
+    {
+      "id": "inspect",
+      "workflow_id": "inspect",
+      "description": "快照式结论消除了部分放行，但直到最后都无查读结果。",
+      "tradeoff": "快照式结论消除了部分放行，但直到最后都无查读结果。",
+      "observable_failure": "尾签错误与块内越界分开",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/inspection.py"
+      ]
+    },
+    {
+      "id": "lookup",
+      "workflow_id": "lookup",
+      "description": "使用源文本代表可用性而不是请求语言实译，未知键又是第三种状态。",
+      "tradeoff": "使用源文本代表可用性而不是请求语言实译，未知键又是第三种状态。",
+      "observable_failure": "畸形词包不得进入查词",
+      "source_anchors": [
+        "lexmortise/lookup.py",
+        "lexmortise/graph.py",
+        "lexmortise/routes.py"
+      ]
+    },
+    {
+      "id": "browse",
+      "workflow_id": "browse",
+      "description": "跨块依赖全局次序，但前端明细有上限且总量需完整。",
+      "tradeoff": "跨块依赖全局次序，但前端明细有上限且总量需完整。",
+      "observable_failure": "语法不正确的前缀拒绝",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/rows.py",
+        "lexmortise/decode.py"
+      ]
+    },
+    {
+      "id": "coverage",
+      "workflow_id": "coverage",
+      "description": "按请求键统计设备暴露的缺词；按终点统计实际翻译工作量，两者有差异。",
+      "tradeoff": "按请求键统计设备暴露的缺词；按终点统计实际翻译工作量，两者有差异。",
+      "observable_failure": "错误词包不统计",
+      "source_anchors": [
+        "lexmortise/rows.py",
+        "lexmortise/manifest.py",
+        "lexmortise/coverage.py"
+      ]
+    },
+    {
+      "id": "compare",
+      "workflow_id": "compare",
+      "description": "结构差异能指出修改点，但多跳别名的终端影响要用语义视角理解。",
+      "tradeoff": "结构差异能指出修改点，但多跳别名的终端影响要用语义视角理解。",
+      "observable_failure": "任一输入畸形阻止差异结论",
+      "source_anchors": [
+        "lexmortise/integrity.py",
+        "lexmortise/compare.py",
+        "lexmortise/decode.py"
+      ]
+    },
+    {
+      "id": "csv",
+      "workflow_id": "csv",
+      "description": "先放行再导出，避免看似可用的残余文本。",
+      "tradeoff": "先放行再导出，避免看似可用的残余文本。",
+      "observable_failure": "不完整输入没有附件",
+      "source_anchors": [
+        "lexmortise/export.py",
+        "lexmortise/lookup.py",
+        "lexmortise/routes.py"
+      ]
+    },
+    {
+      "id": "blocks",
+      "workflow_id": "blocks",
+      "description": "载荷字节边界适合离线定位，展开偏移不能误当原始文件偏移。",
+      "tradeoff": "载荷字节边界适合离线定位，展开偏移不能误当原始文件偏移。",
+      "observable_failure": "块内非法时不发成品读面",
+      "source_anchors": [
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py",
+        "lexmortise/blocks.py"
+      ]
+    },
+    {
+      "id": "repack",
+      "workflow_id": "repack",
+      "description": "分块会改变制包大小和可查字节位置，却不得改变术语图。",
+      "tradeoff": "分块会改变制包大小和可查字节位置，却不得改变术语图。",
+      "observable_failure": "旧版不能请求压缩块",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/encode.py",
+        "lexmortise/header.py"
+      ]
+    },
+    {
+      "id": "receive",
+      "workflow_id": "receive",
+      "description": "一坏即停可能省时间，但逐件放行需要继续验证后续包并归属拒绝。",
+      "tradeoff": "一坏即停可能省时间，但逐件放行需要继续验证后续包并归属拒绝。",
+      "observable_failure": "批内坏包拒绝且另一请求可成功",
+      "source_anchors": [
+        "lexmortise/receiving.py",
+        "lexmortise/intake.py",
+        "lexmortise/routes.py"
+      ]
+    }
+  ],
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {},
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "质量保障": 15,
+      "项目维护": 15,
+      "技术讨论": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "prompt_anchors": [
+    {
+      "id": "功能开发-key-window",
+      "task_type": "功能开发",
+      "capability_family": "容量与边界",
+      "subject": "键前缀范围",
+      "state": "按字节有序且可跨块",
+      "invariant": "前缀上界保持末尾键的唯一性",
+      "observable": "返回可重计的总量和有界首段",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/rows.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/browse.py",
+          "lexmortise/rows.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "browse"
+      ],
+      "extension_seam_id": "key-window"
+    },
+    {
+      "id": "功能开发-restart",
+      "task_type": "功能开发",
+      "capability_family": "拒绝与传播",
+      "subject": "重启块首键",
+      "state": "没有之前的键",
+      "invariant": "每块首键从零前缀建起",
+      "observable": "局部展开偏移越界可辨",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/prefix.py",
+          "lexmortise/rows.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ],
+      "extension_seam_id": "restart"
+    },
+    {
+      "id": "功能开发-compressed",
+      "task_type": "功能开发",
+      "capability_family": "容量与边界",
+      "subject": "压缩块结束",
+      "state": "展开长度正好匹配",
+      "invariant": "压缩数据必须是一条完整流",
+      "observable": "结尾与多余字节单独拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/compression.py",
+        "lexmortise/blocks.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compression.py",
+          "lexmortise/blocks.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ],
+      "extension_seam_id": "compressed"
+    },
+    {
+      "id": "功能开发-source",
+      "task_type": "功能开发",
+      "capability_family": "协议规则",
+      "subject": "源语言槽",
+      "state": "直接词缺其他语言",
+      "invariant": "直接词始终可返回源文本",
+      "observable": "实际语言和回退覆盖可追踪",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "lexmortise/rows.py",
+        "lexmortise/manifest.py",
+        "lexmortise/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/rows.py",
+          "lexmortise/manifest.py",
+          "lexmortise/coverage.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "coverage"
+      ],
+      "extension_seam_id": "source"
+    },
+    {
+      "id": "功能开发-fallback",
+      "task_type": "功能开发",
+      "capability_family": "语言回退与引用",
+      "subject": "请求语言选择",
+      "state": "终点未存请求语言",
+      "invariant": "回退发生在终点且有标记",
+      "observable": "日文请求会返回英文",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/lookup.py",
+        "lexmortise/graph.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/lookup.py",
+          "lexmortise/graph.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ],
+      "extension_seam_id": "fallback"
+    },
+    {
+      "id": "功能开发-path",
+      "task_type": "功能开发",
+      "capability_family": "语言回退与引用",
+      "subject": "间接别名",
+      "state": "终点跨越多个条目",
+      "invariant": "图闭合且输出使用最终条目",
+      "observable": "shortcut.lock 的有效键为 door.lock",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/graph.py",
+        "lexmortise/model.py",
+        "lexmortise/lookup.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/graph.py",
+          "lexmortise/model.py",
+          "lexmortise/lookup.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ],
+      "extension_seam_id": "path"
+    },
+    {
+      "id": "功能开发-cycle",
+      "task_type": "功能开发",
+      "capability_family": "拒绝与传播",
+      "subject": "循环引用",
+      "state": "清单内引用成环",
+      "invariant": "任何成环不能制为词包",
+      "observable": "拒绝码 alias_cycle 且无附件",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py",
+        "lexmortise/build.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/manifest.py",
+          "lexmortise/graph.py",
+          "lexmortise/build.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compile"
+      ],
+      "extension_seam_id": "cycle"
+    },
+    {
+      "id": "功能开发-wire",
+      "task_type": "功能开发",
+      "capability_family": "快照与身份",
+      "subject": "整包字节身份",
+      "state": "尾签收全且验证完成",
+      "invariant": "字节身份只能归属同一完整快照",
+      "observable": "旧版与新版有各自字节身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/decode.py",
+          "lexmortise/integrity.py",
+          "lexmortise/inspection.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ],
+      "extension_seam_id": "wire"
+    },
+    {
+      "id": "功能开发-semantic",
+      "task_type": "功能开发",
+      "capability_family": "版本化与审计",
+      "subject": "词义身份",
+      "state": "不同重启宽度或版本",
+      "invariant": "语言和词条相同则语义身份相同",
+      "observable": "结构对照仍为相同",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/integrity.py",
+        "lexmortise/compare.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/integrity.py",
+          "lexmortise/compare.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ],
+      "extension_seam_id": "semantic"
+    },
+    {
+      "id": "功能开发-structure",
+      "task_type": "功能开发",
+      "capability_family": "版本化与审计",
+      "subject": "直接结构变更",
+      "state": "一个源条目被改译",
+      "invariant": "基线按键比较实际结构",
+      "observable": "只把直接条目标成改动",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/compare.py",
+        "lexmortise/decode.py",
+        "lexmortise/examples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compare.py",
+          "lexmortise/decode.py",
+          "lexmortise/examples.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ],
+      "extension_seam_id": "structure"
+    },
+    {
+      "id": "功能开发-projection",
+      "task_type": "功能开发",
+      "capability_family": "导出与冻结",
+      "subject": "语言附件",
+      "state": "整包通过且语言已声明",
+      "invariant": "所有行输出终点及实际语言",
+      "observable": "内容包含可复核的回退证据",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "lexmortise/export.py",
+        "lexmortise/lookup.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/export.py",
+          "lexmortise/lookup.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "csv"
+      ],
+      "extension_seam_id": "projection"
+    },
+    {
+      "id": "功能开发-repack",
+      "task_type": "功能开发",
+      "capability_family": "版本化与审计",
+      "subject": "重封契约",
+      "state": "写出不同块配置后",
+      "invariant": "交付前复读保持词义身份",
+      "observable": "可复核的新版本字节附带稳定语义",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/encode.py",
+        "lexmortise/header.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/build.py",
+          "lexmortise/encode.py",
+          "lexmortise/header.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "repack"
+      ],
+      "extension_seam_id": "repack"
+    },
+    {
+      "id": "功能开发-offset",
+      "task_type": "功能开发",
+      "capability_family": "快照与身份",
+      "subject": "载荷字节边界",
+      "state": "已核验块",
+      "invariant": "块图的载荷位置对应原包范围",
+      "observable": "尾签位置与末块边界可对照",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/inspection.py",
+        "lexmortise/layout.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/inspection.py",
+          "lexmortise/layout.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ],
+      "extension_seam_id": "offset"
+    },
+    {
+      "id": "功能开发-receive",
+      "task_type": "功能开发",
+      "capability_family": "拒绝与传播",
+      "subject": "批收成员",
+      "state": "合法和非法词包混合",
+      "invariant": "逐件结果独立且保持原序",
+      "observable": "坏词包两侧的合法件都可放行",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/receiving.py",
+        "lexmortise/intake.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/receiving.py",
+          "lexmortise/intake.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ],
+      "extension_seam_id": "receive"
+    },
+    {
+      "id": "功能开发-parallel",
+      "task_type": "功能开发",
+      "capability_family": "并发与接纳",
+      "subject": "接单资源",
+      "state": "两个请求有效期相叠",
+      "invariant": "接单槽随请求完成而回收",
+      "observable": "两次独立批收都有自己的态势",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "lexmortise/server.py",
+        "lexmortise/receiving.py",
+        "lexmortise/transport.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/server.py",
+          "lexmortise/receiving.py",
+          "lexmortise/transport.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ],
+      "extension_seam_id": "receive"
+    },
+    {
+      "id": "代码重构-key-window",
+      "task_type": "代码重构",
+      "capability_family": "容量与边界",
+      "subject": "键前缀范围",
+      "state": "按字节有序且可跨块",
+      "invariant": "前缀上界保持末尾键的唯一性",
+      "observable": "返回可重计的总量和有界首段",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/rows.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/browse.py",
+          "lexmortise/rows.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "browse"
+      ]
+    },
+    {
+      "id": "代码重构-restart",
+      "task_type": "代码重构",
+      "capability_family": "拒绝与传播",
+      "subject": "重启块首键",
+      "state": "没有之前的键",
+      "invariant": "每块首键从零前缀建起",
+      "observable": "局部展开偏移越界可辨",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/prefix.py",
+          "lexmortise/rows.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "代码重构-compressed",
+      "task_type": "代码重构",
+      "capability_family": "容量与边界",
+      "subject": "压缩块结束",
+      "state": "展开长度正好匹配",
+      "invariant": "压缩数据必须是一条完整流",
+      "observable": "结尾与多余字节单独拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/compression.py",
+        "lexmortise/blocks.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compression.py",
+          "lexmortise/blocks.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "代码重构-source",
+      "task_type": "代码重构",
+      "capability_family": "协议规则",
+      "subject": "源语言槽",
+      "state": "直接词缺其他语言",
+      "invariant": "直接词始终可返回源文本",
+      "observable": "实际语言和回退覆盖可追踪",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "lexmortise/rows.py",
+        "lexmortise/manifest.py",
+        "lexmortise/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/rows.py",
+          "lexmortise/manifest.py",
+          "lexmortise/coverage.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "代码重构-fallback",
+      "task_type": "代码重构",
+      "capability_family": "语言回退与引用",
+      "subject": "请求语言选择",
+      "state": "终点未存请求语言",
+      "invariant": "回退发生在终点且有标记",
+      "observable": "日文请求会返回英文",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/lookup.py",
+        "lexmortise/graph.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/lookup.py",
+          "lexmortise/graph.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "代码重构-path",
+      "task_type": "代码重构",
+      "capability_family": "语言回退与引用",
+      "subject": "间接别名",
+      "state": "终点跨越多个条目",
+      "invariant": "图闭合且输出使用最终条目",
+      "observable": "shortcut.lock 的有效键为 door.lock",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/graph.py",
+        "lexmortise/model.py",
+        "lexmortise/lookup.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/graph.py",
+          "lexmortise/model.py",
+          "lexmortise/lookup.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "代码重构-cycle",
+      "task_type": "代码重构",
+      "capability_family": "拒绝与传播",
+      "subject": "循环引用",
+      "state": "清单内引用成环",
+      "invariant": "任何成环不能制为词包",
+      "observable": "拒绝码 alias_cycle 且无附件",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py",
+        "lexmortise/build.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/manifest.py",
+          "lexmortise/graph.py",
+          "lexmortise/build.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compile"
+      ]
+    },
+    {
+      "id": "代码重构-wire",
+      "task_type": "代码重构",
+      "capability_family": "快照与身份",
+      "subject": "整包字节身份",
+      "state": "尾签收全且验证完成",
+      "invariant": "字节身份只能归属同一完整快照",
+      "observable": "旧版与新版有各自字节身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/decode.py",
+          "lexmortise/integrity.py",
+          "lexmortise/inspection.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "代码重构-semantic",
+      "task_type": "代码重构",
+      "capability_family": "版本化与审计",
+      "subject": "词义身份",
+      "state": "不同重启宽度或版本",
+      "invariant": "语言和词条相同则语义身份相同",
+      "observable": "结构对照仍为相同",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/integrity.py",
+        "lexmortise/compare.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/integrity.py",
+          "lexmortise/compare.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "代码重构-structure",
+      "task_type": "代码重构",
+      "capability_family": "版本化与审计",
+      "subject": "直接结构变更",
+      "state": "一个源条目被改译",
+      "invariant": "基线按键比较实际结构",
+      "observable": "只把直接条目标成改动",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/compare.py",
+        "lexmortise/decode.py",
+        "lexmortise/examples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compare.py",
+          "lexmortise/decode.py",
+          "lexmortise/examples.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "代码重构-projection",
+      "task_type": "代码重构",
+      "capability_family": "导出与冻结",
+      "subject": "语言附件",
+      "state": "整包通过且语言已声明",
+      "invariant": "所有行输出终点及实际语言",
+      "observable": "内容包含可复核的回退证据",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "lexmortise/export.py",
+        "lexmortise/lookup.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/export.py",
+          "lexmortise/lookup.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "csv"
+      ]
+    },
+    {
+      "id": "代码重构-repack",
+      "task_type": "代码重构",
+      "capability_family": "版本化与审计",
+      "subject": "重封契约",
+      "state": "写出不同块配置后",
+      "invariant": "交付前复读保持词义身份",
+      "observable": "可复核的新版本字节附带稳定语义",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/encode.py",
+        "lexmortise/header.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/build.py",
+          "lexmortise/encode.py",
+          "lexmortise/header.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "repack"
+      ]
+    },
+    {
+      "id": "代码重构-offset",
+      "task_type": "代码重构",
+      "capability_family": "快照与身份",
+      "subject": "载荷字节边界",
+      "state": "已核验块",
+      "invariant": "块图的载荷位置对应原包范围",
+      "observable": "尾签位置与末块边界可对照",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/inspection.py",
+        "lexmortise/layout.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/inspection.py",
+          "lexmortise/layout.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "代码重构-receive",
+      "task_type": "代码重构",
+      "capability_family": "拒绝与传播",
+      "subject": "批收成员",
+      "state": "合法和非法词包混合",
+      "invariant": "逐件结果独立且保持原序",
+      "observable": "坏词包两侧的合法件都可放行",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/receiving.py",
+        "lexmortise/intake.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/receiving.py",
+          "lexmortise/intake.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "代码重构-parallel",
+      "task_type": "代码重构",
+      "capability_family": "并发与接纳",
+      "subject": "接单资源",
+      "state": "两个请求有效期相叠",
+      "invariant": "接单槽随请求完成而回收",
+      "observable": "两次独立批收都有自己的态势",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "lexmortise/server.py",
+        "lexmortise/receiving.py",
+        "lexmortise/transport.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/server.py",
+          "lexmortise/receiving.py",
+          "lexmortise/transport.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "功能优化-key-window",
+      "task_type": "功能优化",
+      "capability_family": "容量与边界",
+      "subject": "键前缀范围",
+      "state": "按字节有序且可跨块",
+      "invariant": "前缀上界保持末尾键的唯一性",
+      "observable": "返回可重计的总量和有界首段",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/rows.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/browse.py",
+          "lexmortise/rows.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "browse"
+      ]
+    },
+    {
+      "id": "功能优化-restart",
+      "task_type": "功能优化",
+      "capability_family": "拒绝与传播",
+      "subject": "重启块首键",
+      "state": "没有之前的键",
+      "invariant": "每块首键从零前缀建起",
+      "observable": "局部展开偏移越界可辨",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/prefix.py",
+          "lexmortise/rows.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "功能优化-compressed",
+      "task_type": "功能优化",
+      "capability_family": "容量与边界",
+      "subject": "压缩块结束",
+      "state": "展开长度正好匹配",
+      "invariant": "压缩数据必须是一条完整流",
+      "observable": "结尾与多余字节单独拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/compression.py",
+        "lexmortise/blocks.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compression.py",
+          "lexmortise/blocks.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "功能优化-source",
+      "task_type": "功能优化",
+      "capability_family": "协议规则",
+      "subject": "源语言槽",
+      "state": "直接词缺其他语言",
+      "invariant": "直接词始终可返回源文本",
+      "observable": "实际语言和回退覆盖可追踪",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "lexmortise/rows.py",
+        "lexmortise/manifest.py",
+        "lexmortise/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/rows.py",
+          "lexmortise/manifest.py",
+          "lexmortise/coverage.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "功能优化-fallback",
+      "task_type": "功能优化",
+      "capability_family": "语言回退与引用",
+      "subject": "请求语言选择",
+      "state": "终点未存请求语言",
+      "invariant": "回退发生在终点且有标记",
+      "observable": "日文请求会返回英文",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/lookup.py",
+        "lexmortise/graph.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/lookup.py",
+          "lexmortise/graph.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "功能优化-path",
+      "task_type": "功能优化",
+      "capability_family": "语言回退与引用",
+      "subject": "间接别名",
+      "state": "终点跨越多个条目",
+      "invariant": "图闭合且输出使用最终条目",
+      "observable": "shortcut.lock 的有效键为 door.lock",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/graph.py",
+        "lexmortise/model.py",
+        "lexmortise/lookup.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/graph.py",
+          "lexmortise/model.py",
+          "lexmortise/lookup.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "功能优化-cycle",
+      "task_type": "功能优化",
+      "capability_family": "拒绝与传播",
+      "subject": "循环引用",
+      "state": "清单内引用成环",
+      "invariant": "任何成环不能制为词包",
+      "observable": "拒绝码 alias_cycle 且无附件",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py",
+        "lexmortise/build.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/manifest.py",
+          "lexmortise/graph.py",
+          "lexmortise/build.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compile"
+      ]
+    },
+    {
+      "id": "功能优化-wire",
+      "task_type": "功能优化",
+      "capability_family": "快照与身份",
+      "subject": "整包字节身份",
+      "state": "尾签收全且验证完成",
+      "invariant": "字节身份只能归属同一完整快照",
+      "observable": "旧版与新版有各自字节身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/decode.py",
+          "lexmortise/integrity.py",
+          "lexmortise/inspection.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "功能优化-semantic",
+      "task_type": "功能优化",
+      "capability_family": "版本化与审计",
+      "subject": "词义身份",
+      "state": "不同重启宽度或版本",
+      "invariant": "语言和词条相同则语义身份相同",
+      "observable": "结构对照仍为相同",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/integrity.py",
+        "lexmortise/compare.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/integrity.py",
+          "lexmortise/compare.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "功能优化-structure",
+      "task_type": "功能优化",
+      "capability_family": "版本化与审计",
+      "subject": "直接结构变更",
+      "state": "一个源条目被改译",
+      "invariant": "基线按键比较实际结构",
+      "observable": "只把直接条目标成改动",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/compare.py",
+        "lexmortise/decode.py",
+        "lexmortise/examples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compare.py",
+          "lexmortise/decode.py",
+          "lexmortise/examples.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "功能优化-projection",
+      "task_type": "功能优化",
+      "capability_family": "导出与冻结",
+      "subject": "语言附件",
+      "state": "整包通过且语言已声明",
+      "invariant": "所有行输出终点及实际语言",
+      "observable": "内容包含可复核的回退证据",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "lexmortise/export.py",
+        "lexmortise/lookup.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/export.py",
+          "lexmortise/lookup.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "csv"
+      ]
+    },
+    {
+      "id": "功能优化-repack",
+      "task_type": "功能优化",
+      "capability_family": "版本化与审计",
+      "subject": "重封契约",
+      "state": "写出不同块配置后",
+      "invariant": "交付前复读保持词义身份",
+      "observable": "可复核的新版本字节附带稳定语义",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/encode.py",
+        "lexmortise/header.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/build.py",
+          "lexmortise/encode.py",
+          "lexmortise/header.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "repack"
+      ]
+    },
+    {
+      "id": "功能优化-offset",
+      "task_type": "功能优化",
+      "capability_family": "快照与身份",
+      "subject": "载荷字节边界",
+      "state": "已核验块",
+      "invariant": "块图的载荷位置对应原包范围",
+      "observable": "尾签位置与末块边界可对照",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/inspection.py",
+        "lexmortise/layout.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/inspection.py",
+          "lexmortise/layout.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "功能优化-receive",
+      "task_type": "功能优化",
+      "capability_family": "拒绝与传播",
+      "subject": "批收成员",
+      "state": "合法和非法词包混合",
+      "invariant": "逐件结果独立且保持原序",
+      "observable": "坏词包两侧的合法件都可放行",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/receiving.py",
+        "lexmortise/intake.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/receiving.py",
+          "lexmortise/intake.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "功能优化-parallel",
+      "task_type": "功能优化",
+      "capability_family": "并发与接纳",
+      "subject": "接单资源",
+      "state": "两个请求有效期相叠",
+      "invariant": "接单槽随请求完成而回收",
+      "observable": "两次独立批收都有自己的态势",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "lexmortise/server.py",
+        "lexmortise/receiving.py",
+        "lexmortise/transport.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/server.py",
+          "lexmortise/receiving.py",
+          "lexmortise/transport.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "质量保障-key-window",
+      "task_type": "质量保障",
+      "capability_family": "容量与边界",
+      "subject": "键前缀范围",
+      "state": "按字节有序且可跨块",
+      "invariant": "前缀上界保持末尾键的唯一性",
+      "observable": "返回可重计的总量和有界首段",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/rows.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/browse.py",
+          "lexmortise/rows.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "browse"
+      ]
+    },
+    {
+      "id": "质量保障-restart",
+      "task_type": "质量保障",
+      "capability_family": "拒绝与传播",
+      "subject": "重启块首键",
+      "state": "没有之前的键",
+      "invariant": "每块首键从零前缀建起",
+      "observable": "局部展开偏移越界可辨",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/prefix.py",
+          "lexmortise/rows.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "质量保障-compressed",
+      "task_type": "质量保障",
+      "capability_family": "容量与边界",
+      "subject": "压缩块结束",
+      "state": "展开长度正好匹配",
+      "invariant": "压缩数据必须是一条完整流",
+      "observable": "结尾与多余字节单独拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/compression.py",
+        "lexmortise/blocks.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compression.py",
+          "lexmortise/blocks.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "质量保障-source",
+      "task_type": "质量保障",
+      "capability_family": "协议规则",
+      "subject": "源语言槽",
+      "state": "直接词缺其他语言",
+      "invariant": "直接词始终可返回源文本",
+      "observable": "实际语言和回退覆盖可追踪",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "lexmortise/rows.py",
+        "lexmortise/manifest.py",
+        "lexmortise/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/rows.py",
+          "lexmortise/manifest.py",
+          "lexmortise/coverage.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "质量保障-fallback",
+      "task_type": "质量保障",
+      "capability_family": "语言回退与引用",
+      "subject": "请求语言选择",
+      "state": "终点未存请求语言",
+      "invariant": "回退发生在终点且有标记",
+      "observable": "日文请求会返回英文",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/lookup.py",
+        "lexmortise/graph.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/lookup.py",
+          "lexmortise/graph.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "质量保障-path",
+      "task_type": "质量保障",
+      "capability_family": "语言回退与引用",
+      "subject": "间接别名",
+      "state": "终点跨越多个条目",
+      "invariant": "图闭合且输出使用最终条目",
+      "observable": "shortcut.lock 的有效键为 door.lock",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/graph.py",
+        "lexmortise/model.py",
+        "lexmortise/lookup.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/graph.py",
+          "lexmortise/model.py",
+          "lexmortise/lookup.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "质量保障-cycle",
+      "task_type": "质量保障",
+      "capability_family": "拒绝与传播",
+      "subject": "循环引用",
+      "state": "清单内引用成环",
+      "invariant": "任何成环不能制为词包",
+      "observable": "拒绝码 alias_cycle 且无附件",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py",
+        "lexmortise/build.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/manifest.py",
+          "lexmortise/graph.py",
+          "lexmortise/build.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compile"
+      ]
+    },
+    {
+      "id": "质量保障-wire",
+      "task_type": "质量保障",
+      "capability_family": "快照与身份",
+      "subject": "整包字节身份",
+      "state": "尾签收全且验证完成",
+      "invariant": "字节身份只能归属同一完整快照",
+      "observable": "旧版与新版有各自字节身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/decode.py",
+          "lexmortise/integrity.py",
+          "lexmortise/inspection.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "质量保障-semantic",
+      "task_type": "质量保障",
+      "capability_family": "版本化与审计",
+      "subject": "词义身份",
+      "state": "不同重启宽度或版本",
+      "invariant": "语言和词条相同则语义身份相同",
+      "observable": "结构对照仍为相同",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/integrity.py",
+        "lexmortise/compare.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/integrity.py",
+          "lexmortise/compare.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "质量保障-structure",
+      "task_type": "质量保障",
+      "capability_family": "版本化与审计",
+      "subject": "直接结构变更",
+      "state": "一个源条目被改译",
+      "invariant": "基线按键比较实际结构",
+      "observable": "只把直接条目标成改动",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/compare.py",
+        "lexmortise/decode.py",
+        "lexmortise/examples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compare.py",
+          "lexmortise/decode.py",
+          "lexmortise/examples.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "质量保障-projection",
+      "task_type": "质量保障",
+      "capability_family": "导出与冻结",
+      "subject": "语言附件",
+      "state": "整包通过且语言已声明",
+      "invariant": "所有行输出终点及实际语言",
+      "observable": "内容包含可复核的回退证据",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "lexmortise/export.py",
+        "lexmortise/lookup.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/export.py",
+          "lexmortise/lookup.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "csv"
+      ]
+    },
+    {
+      "id": "质量保障-repack",
+      "task_type": "质量保障",
+      "capability_family": "版本化与审计",
+      "subject": "重封契约",
+      "state": "写出不同块配置后",
+      "invariant": "交付前复读保持词义身份",
+      "observable": "可复核的新版本字节附带稳定语义",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/encode.py",
+        "lexmortise/header.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/build.py",
+          "lexmortise/encode.py",
+          "lexmortise/header.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "repack"
+      ]
+    },
+    {
+      "id": "质量保障-offset",
+      "task_type": "质量保障",
+      "capability_family": "快照与身份",
+      "subject": "载荷字节边界",
+      "state": "已核验块",
+      "invariant": "块图的载荷位置对应原包范围",
+      "observable": "尾签位置与末块边界可对照",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/inspection.py",
+        "lexmortise/layout.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/inspection.py",
+          "lexmortise/layout.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "质量保障-receive",
+      "task_type": "质量保障",
+      "capability_family": "拒绝与传播",
+      "subject": "批收成员",
+      "state": "合法和非法词包混合",
+      "invariant": "逐件结果独立且保持原序",
+      "observable": "坏词包两侧的合法件都可放行",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/receiving.py",
+        "lexmortise/intake.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/receiving.py",
+          "lexmortise/intake.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "质量保障-parallel",
+      "task_type": "质量保障",
+      "capability_family": "并发与接纳",
+      "subject": "接单资源",
+      "state": "两个请求有效期相叠",
+      "invariant": "接单槽随请求完成而回收",
+      "observable": "两次独立批收都有自己的态势",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "lexmortise/server.py",
+        "lexmortise/receiving.py",
+        "lexmortise/transport.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/server.py",
+          "lexmortise/receiving.py",
+          "lexmortise/transport.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "项目维护-key-window",
+      "task_type": "项目维护",
+      "capability_family": "容量与边界",
+      "subject": "键前缀范围",
+      "state": "按字节有序且可跨块",
+      "invariant": "前缀上界保持末尾键的唯一性",
+      "observable": "返回可重计的总量和有界首段",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/rows.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/browse.py",
+          "lexmortise/rows.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "browse"
+      ]
+    },
+    {
+      "id": "项目维护-restart",
+      "task_type": "项目维护",
+      "capability_family": "拒绝与传播",
+      "subject": "重启块首键",
+      "state": "没有之前的键",
+      "invariant": "每块首键从零前缀建起",
+      "observable": "局部展开偏移越界可辨",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/prefix.py",
+          "lexmortise/rows.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "项目维护-compressed",
+      "task_type": "项目维护",
+      "capability_family": "容量与边界",
+      "subject": "压缩块结束",
+      "state": "展开长度正好匹配",
+      "invariant": "压缩数据必须是一条完整流",
+      "observable": "结尾与多余字节单独拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/compression.py",
+        "lexmortise/blocks.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compression.py",
+          "lexmortise/blocks.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "项目维护-source",
+      "task_type": "项目维护",
+      "capability_family": "协议规则",
+      "subject": "源语言槽",
+      "state": "直接词缺其他语言",
+      "invariant": "直接词始终可返回源文本",
+      "observable": "实际语言和回退覆盖可追踪",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "lexmortise/rows.py",
+        "lexmortise/manifest.py",
+        "lexmortise/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/rows.py",
+          "lexmortise/manifest.py",
+          "lexmortise/coverage.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "项目维护-fallback",
+      "task_type": "项目维护",
+      "capability_family": "语言回退与引用",
+      "subject": "请求语言选择",
+      "state": "终点未存请求语言",
+      "invariant": "回退发生在终点且有标记",
+      "observable": "日文请求会返回英文",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/lookup.py",
+        "lexmortise/graph.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/lookup.py",
+          "lexmortise/graph.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "项目维护-path",
+      "task_type": "项目维护",
+      "capability_family": "语言回退与引用",
+      "subject": "间接别名",
+      "state": "终点跨越多个条目",
+      "invariant": "图闭合且输出使用最终条目",
+      "observable": "shortcut.lock 的有效键为 door.lock",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/graph.py",
+        "lexmortise/model.py",
+        "lexmortise/lookup.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/graph.py",
+          "lexmortise/model.py",
+          "lexmortise/lookup.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "项目维护-cycle",
+      "task_type": "项目维护",
+      "capability_family": "拒绝与传播",
+      "subject": "循环引用",
+      "state": "清单内引用成环",
+      "invariant": "任何成环不能制为词包",
+      "observable": "拒绝码 alias_cycle 且无附件",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py",
+        "lexmortise/build.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/manifest.py",
+          "lexmortise/graph.py",
+          "lexmortise/build.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compile"
+      ]
+    },
+    {
+      "id": "项目维护-wire",
+      "task_type": "项目维护",
+      "capability_family": "快照与身份",
+      "subject": "整包字节身份",
+      "state": "尾签收全且验证完成",
+      "invariant": "字节身份只能归属同一完整快照",
+      "observable": "旧版与新版有各自字节身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/decode.py",
+          "lexmortise/integrity.py",
+          "lexmortise/inspection.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "项目维护-semantic",
+      "task_type": "项目维护",
+      "capability_family": "版本化与审计",
+      "subject": "词义身份",
+      "state": "不同重启宽度或版本",
+      "invariant": "语言和词条相同则语义身份相同",
+      "observable": "结构对照仍为相同",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/integrity.py",
+        "lexmortise/compare.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/integrity.py",
+          "lexmortise/compare.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "项目维护-structure",
+      "task_type": "项目维护",
+      "capability_family": "版本化与审计",
+      "subject": "直接结构变更",
+      "state": "一个源条目被改译",
+      "invariant": "基线按键比较实际结构",
+      "observable": "只把直接条目标成改动",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/compare.py",
+        "lexmortise/decode.py",
+        "lexmortise/examples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compare.py",
+          "lexmortise/decode.py",
+          "lexmortise/examples.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "项目维护-projection",
+      "task_type": "项目维护",
+      "capability_family": "导出与冻结",
+      "subject": "语言附件",
+      "state": "整包通过且语言已声明",
+      "invariant": "所有行输出终点及实际语言",
+      "observable": "内容包含可复核的回退证据",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "lexmortise/export.py",
+        "lexmortise/lookup.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/export.py",
+          "lexmortise/lookup.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "csv"
+      ]
+    },
+    {
+      "id": "项目维护-repack",
+      "task_type": "项目维护",
+      "capability_family": "版本化与审计",
+      "subject": "重封契约",
+      "state": "写出不同块配置后",
+      "invariant": "交付前复读保持词义身份",
+      "observable": "可复核的新版本字节附带稳定语义",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/encode.py",
+        "lexmortise/header.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/build.py",
+          "lexmortise/encode.py",
+          "lexmortise/header.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "repack"
+      ]
+    },
+    {
+      "id": "项目维护-offset",
+      "task_type": "项目维护",
+      "capability_family": "快照与身份",
+      "subject": "载荷字节边界",
+      "state": "已核验块",
+      "invariant": "块图的载荷位置对应原包范围",
+      "observable": "尾签位置与末块边界可对照",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/inspection.py",
+        "lexmortise/layout.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/inspection.py",
+          "lexmortise/layout.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "项目维护-receive",
+      "task_type": "项目维护",
+      "capability_family": "拒绝与传播",
+      "subject": "批收成员",
+      "state": "合法和非法词包混合",
+      "invariant": "逐件结果独立且保持原序",
+      "observable": "坏词包两侧的合法件都可放行",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/receiving.py",
+        "lexmortise/intake.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/receiving.py",
+          "lexmortise/intake.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "项目维护-parallel",
+      "task_type": "项目维护",
+      "capability_family": "并发与接纳",
+      "subject": "接单资源",
+      "state": "两个请求有效期相叠",
+      "invariant": "接单槽随请求完成而回收",
+      "observable": "两次独立批收都有自己的态势",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "lexmortise/server.py",
+        "lexmortise/receiving.py",
+        "lexmortise/transport.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/server.py",
+          "lexmortise/receiving.py",
+          "lexmortise/transport.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "技术讨论-key-window",
+      "task_type": "技术讨论",
+      "capability_family": "容量与边界",
+      "subject": "键前缀范围",
+      "state": "按字节有序且可跨块",
+      "invariant": "前缀上界保持末尾键的唯一性",
+      "observable": "返回可重计的总量和有界首段",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/rows.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/browse.py",
+          "lexmortise/rows.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "browse"
+      ]
+    },
+    {
+      "id": "技术讨论-restart",
+      "task_type": "技术讨论",
+      "capability_family": "拒绝与传播",
+      "subject": "重启块首键",
+      "state": "没有之前的键",
+      "invariant": "每块首键从零前缀建起",
+      "observable": "局部展开偏移越界可辨",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/prefix.py",
+          "lexmortise/rows.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "技术讨论-compressed",
+      "task_type": "技术讨论",
+      "capability_family": "容量与边界",
+      "subject": "压缩块结束",
+      "state": "展开长度正好匹配",
+      "invariant": "压缩数据必须是一条完整流",
+      "observable": "结尾与多余字节单独拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/compression.py",
+        "lexmortise/blocks.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compression.py",
+          "lexmortise/blocks.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "技术讨论-source",
+      "task_type": "技术讨论",
+      "capability_family": "协议规则",
+      "subject": "源语言槽",
+      "state": "直接词缺其他语言",
+      "invariant": "直接词始终可返回源文本",
+      "observable": "实际语言和回退覆盖可追踪",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "lexmortise/rows.py",
+        "lexmortise/manifest.py",
+        "lexmortise/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/rows.py",
+          "lexmortise/manifest.py",
+          "lexmortise/coverage.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "技术讨论-fallback",
+      "task_type": "技术讨论",
+      "capability_family": "语言回退与引用",
+      "subject": "请求语言选择",
+      "state": "终点未存请求语言",
+      "invariant": "回退发生在终点且有标记",
+      "observable": "日文请求会返回英文",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/lookup.py",
+        "lexmortise/graph.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/lookup.py",
+          "lexmortise/graph.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "技术讨论-path",
+      "task_type": "技术讨论",
+      "capability_family": "语言回退与引用",
+      "subject": "间接别名",
+      "state": "终点跨越多个条目",
+      "invariant": "图闭合且输出使用最终条目",
+      "observable": "shortcut.lock 的有效键为 door.lock",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/graph.py",
+        "lexmortise/model.py",
+        "lexmortise/lookup.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/graph.py",
+          "lexmortise/model.py",
+          "lexmortise/lookup.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "技术讨论-cycle",
+      "task_type": "技术讨论",
+      "capability_family": "拒绝与传播",
+      "subject": "循环引用",
+      "state": "清单内引用成环",
+      "invariant": "任何成环不能制为词包",
+      "observable": "拒绝码 alias_cycle 且无附件",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py",
+        "lexmortise/build.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/manifest.py",
+          "lexmortise/graph.py",
+          "lexmortise/build.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compile"
+      ]
+    },
+    {
+      "id": "技术讨论-wire",
+      "task_type": "技术讨论",
+      "capability_family": "快照与身份",
+      "subject": "整包字节身份",
+      "state": "尾签收全且验证完成",
+      "invariant": "字节身份只能归属同一完整快照",
+      "observable": "旧版与新版有各自字节身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/decode.py",
+          "lexmortise/integrity.py",
+          "lexmortise/inspection.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "技术讨论-semantic",
+      "task_type": "技术讨论",
+      "capability_family": "版本化与审计",
+      "subject": "词义身份",
+      "state": "不同重启宽度或版本",
+      "invariant": "语言和词条相同则语义身份相同",
+      "observable": "结构对照仍为相同",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/integrity.py",
+        "lexmortise/compare.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/integrity.py",
+          "lexmortise/compare.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "技术讨论-structure",
+      "task_type": "技术讨论",
+      "capability_family": "版本化与审计",
+      "subject": "直接结构变更",
+      "state": "一个源条目被改译",
+      "invariant": "基线按键比较实际结构",
+      "observable": "只把直接条目标成改动",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/compare.py",
+        "lexmortise/decode.py",
+        "lexmortise/examples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compare.py",
+          "lexmortise/decode.py",
+          "lexmortise/examples.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "技术讨论-projection",
+      "task_type": "技术讨论",
+      "capability_family": "导出与冻结",
+      "subject": "语言附件",
+      "state": "整包通过且语言已声明",
+      "invariant": "所有行输出终点及实际语言",
+      "observable": "内容包含可复核的回退证据",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "lexmortise/export.py",
+        "lexmortise/lookup.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/export.py",
+          "lexmortise/lookup.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "csv"
+      ]
+    },
+    {
+      "id": "技术讨论-repack",
+      "task_type": "技术讨论",
+      "capability_family": "版本化与审计",
+      "subject": "重封契约",
+      "state": "写出不同块配置后",
+      "invariant": "交付前复读保持词义身份",
+      "observable": "可复核的新版本字节附带稳定语义",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/encode.py",
+        "lexmortise/header.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/build.py",
+          "lexmortise/encode.py",
+          "lexmortise/header.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "repack"
+      ]
+    },
+    {
+      "id": "技术讨论-offset",
+      "task_type": "技术讨论",
+      "capability_family": "快照与身份",
+      "subject": "载荷字节边界",
+      "state": "已核验块",
+      "invariant": "块图的载荷位置对应原包范围",
+      "observable": "尾签位置与末块边界可对照",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/inspection.py",
+        "lexmortise/layout.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/inspection.py",
+          "lexmortise/layout.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "技术讨论-receive",
+      "task_type": "技术讨论",
+      "capability_family": "拒绝与传播",
+      "subject": "批收成员",
+      "state": "合法和非法词包混合",
+      "invariant": "逐件结果独立且保持原序",
+      "observable": "坏词包两侧的合法件都可放行",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/receiving.py",
+        "lexmortise/intake.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/receiving.py",
+          "lexmortise/intake.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "技术讨论-parallel",
+      "task_type": "技术讨论",
+      "capability_family": "并发与接纳",
+      "subject": "接单资源",
+      "state": "两个请求有效期相叠",
+      "invariant": "接单槽随请求完成而回收",
+      "observable": "两次独立批收都有自己的态势",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "lexmortise/server.py",
+        "lexmortise/receiving.py",
+        "lexmortise/transport.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/server.py",
+          "lexmortise/receiving.py",
+          "lexmortise/transport.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-key-window",
+      "task_type": "问题排查与诊断",
+      "capability_family": "容量与边界",
+      "subject": "键前缀范围",
+      "state": "按字节有序且可跨块",
+      "invariant": "前缀上界保持末尾键的唯一性",
+      "observable": "返回可重计的总量和有界首段",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/browse.py",
+        "lexmortise/rows.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/browse.py",
+          "lexmortise/rows.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "browse"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-restart",
+      "task_type": "问题排查与诊断",
+      "capability_family": "拒绝与传播",
+      "subject": "重启块首键",
+      "state": "没有之前的键",
+      "invariant": "每块首键从零前缀建起",
+      "observable": "局部展开偏移越界可辨",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/prefix.py",
+          "lexmortise/rows.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-compressed",
+      "task_type": "问题排查与诊断",
+      "capability_family": "容量与边界",
+      "subject": "压缩块结束",
+      "state": "展开长度正好匹配",
+      "invariant": "压缩数据必须是一条完整流",
+      "observable": "结尾与多余字节单独拒绝",
+      "primary_mechanism": "capacity",
+      "source_anchors": [
+        "lexmortise/compression.py",
+        "lexmortise/blocks.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compression.py",
+          "lexmortise/blocks.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-source",
+      "task_type": "问题排查与诊断",
+      "capability_family": "协议规则",
+      "subject": "源语言槽",
+      "state": "直接词缺其他语言",
+      "invariant": "直接词始终可返回源文本",
+      "observable": "实际语言和回退覆盖可追踪",
+      "primary_mechanism": "policy_rules",
+      "source_anchors": [
+        "lexmortise/rows.py",
+        "lexmortise/manifest.py",
+        "lexmortise/coverage.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/rows.py",
+          "lexmortise/manifest.py",
+          "lexmortise/coverage.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "coverage"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-fallback",
+      "task_type": "问题排查与诊断",
+      "capability_family": "语言回退与引用",
+      "subject": "请求语言选择",
+      "state": "终点未存请求语言",
+      "invariant": "回退发生在终点且有标记",
+      "observable": "日文请求会返回英文",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/lookup.py",
+        "lexmortise/graph.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/lookup.py",
+          "lexmortise/graph.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-path",
+      "task_type": "问题排查与诊断",
+      "capability_family": "语言回退与引用",
+      "subject": "间接别名",
+      "state": "终点跨越多个条目",
+      "invariant": "图闭合且输出使用最终条目",
+      "observable": "shortcut.lock 的有效键为 door.lock",
+      "primary_mechanism": "lineage",
+      "source_anchors": [
+        "lexmortise/graph.py",
+        "lexmortise/model.py",
+        "lexmortise/lookup.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/graph.py",
+          "lexmortise/model.py",
+          "lexmortise/lookup.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "lookup"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-cycle",
+      "task_type": "问题排查与诊断",
+      "capability_family": "拒绝与传播",
+      "subject": "循环引用",
+      "state": "清单内引用成环",
+      "invariant": "任何成环不能制为词包",
+      "observable": "拒绝码 alias_cycle 且无附件",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py",
+        "lexmortise/build.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/manifest.py",
+          "lexmortise/graph.py",
+          "lexmortise/build.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compile"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-wire",
+      "task_type": "问题排查与诊断",
+      "capability_family": "快照与身份",
+      "subject": "整包字节身份",
+      "state": "尾签收全且验证完成",
+      "invariant": "字节身份只能归属同一完整快照",
+      "observable": "旧版与新版有各自字节身份",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/decode.py",
+        "lexmortise/integrity.py",
+        "lexmortise/inspection.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/decode.py",
+          "lexmortise/integrity.py",
+          "lexmortise/inspection.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "inspect"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-semantic",
+      "task_type": "问题排查与诊断",
+      "capability_family": "版本化与审计",
+      "subject": "词义身份",
+      "state": "不同重启宽度或版本",
+      "invariant": "语言和词条相同则语义身份相同",
+      "observable": "结构对照仍为相同",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/integrity.py",
+        "lexmortise/compare.py",
+        "lexmortise/decode.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/integrity.py",
+          "lexmortise/compare.py",
+          "lexmortise/decode.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-structure",
+      "task_type": "问题排查与诊断",
+      "capability_family": "版本化与审计",
+      "subject": "直接结构变更",
+      "state": "一个源条目被改译",
+      "invariant": "基线按键比较实际结构",
+      "observable": "只把直接条目标成改动",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/compare.py",
+        "lexmortise/decode.py",
+        "lexmortise/examples.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/compare.py",
+          "lexmortise/decode.py",
+          "lexmortise/examples.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "compare"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-projection",
+      "task_type": "问题排查与诊断",
+      "capability_family": "导出与冻结",
+      "subject": "语言附件",
+      "state": "整包通过且语言已声明",
+      "invariant": "所有行输出终点及实际语言",
+      "observable": "内容包含可复核的回退证据",
+      "primary_mechanism": "export_freeze",
+      "source_anchors": [
+        "lexmortise/export.py",
+        "lexmortise/lookup.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/export.py",
+          "lexmortise/lookup.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "csv"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-repack",
+      "task_type": "问题排查与诊断",
+      "capability_family": "版本化与审计",
+      "subject": "重封契约",
+      "state": "写出不同块配置后",
+      "invariant": "交付前复读保持词义身份",
+      "observable": "可复核的新版本字节附带稳定语义",
+      "primary_mechanism": "versioning_audit",
+      "source_anchors": [
+        "lexmortise/build.py",
+        "lexmortise/encode.py",
+        "lexmortise/header.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/build.py",
+          "lexmortise/encode.py",
+          "lexmortise/header.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "repack"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-offset",
+      "task_type": "问题排查与诊断",
+      "capability_family": "快照与身份",
+      "subject": "载荷字节边界",
+      "state": "已核验块",
+      "invariant": "块图的载荷位置对应原包范围",
+      "observable": "尾签位置与末块边界可对照",
+      "primary_mechanism": "snapshot_consistency",
+      "source_anchors": [
+        "lexmortise/inspection.py",
+        "lexmortise/layout.py",
+        "lexmortise/blocks.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/inspection.py",
+          "lexmortise/layout.py",
+          "lexmortise/blocks.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "blocks"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-receive",
+      "task_type": "问题排查与诊断",
+      "capability_family": "拒绝与传播",
+      "subject": "批收成员",
+      "state": "合法和非法词包混合",
+      "invariant": "逐件结果独立且保持原序",
+      "observable": "坏词包两侧的合法件都可放行",
+      "primary_mechanism": "error_propagation",
+      "source_anchors": [
+        "lexmortise/receiving.py",
+        "lexmortise/intake.py",
+        "lexmortise/routes.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/receiving.py",
+          "lexmortise/intake.py",
+          "lexmortise/routes.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    },
+    {
+      "id": "问题排查与诊断-parallel",
+      "task_type": "问题排查与诊断",
+      "capability_family": "并发与接纳",
+      "subject": "接单资源",
+      "state": "两个请求有效期相叠",
+      "invariant": "接单槽随请求完成而回收",
+      "observable": "两次独立批收都有自己的态势",
+      "primary_mechanism": "concurrency",
+      "source_anchors": [
+        "lexmortise/server.py",
+        "lexmortise/receiving.py",
+        "lexmortise/transport.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "lexmortise/server.py",
+          "lexmortise/receiving.py",
+          "lexmortise/transport.py"
+        ],
+        "functions": []
+      },
+      "workflow_ids": [
+        "receive"
+      ]
+    }
+  ]
+}

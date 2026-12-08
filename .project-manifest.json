@@ -1,0 +1,322 @@
+{
+  "name": "词榫 · Lexmortise",
+  "slug": "lexmortise",
+  "project_shape": "fullstack",
+  "project_domain": "系统与存储",
+  "project_subdirection": "畸形字节流对抗编解码",
+  "description": "设备术语词包的编制与接收工位",
+  "primary_interface": "中文 HTML 工位与 Python HTTP",
+  "modules": [
+    {
+      "id": "wire",
+      "name": "词包封装",
+      "owns": "首部目录、区块声明、输入游标和尾签",
+      "paths": [
+        "lexmortise/layout.py",
+        "lexmortise/cursor.py",
+        "lexmortise/header.py",
+        "lexmortise/integrity.py"
+      ]
+    },
+    {
+      "id": "codec",
+      "name": "块编解码",
+      "owns": "块顺序、展开边界、前缀复用与记录槽",
+      "paths": [
+        "lexmortise/blocks.py",
+        "lexmortise/compression.py",
+        "lexmortise/prefix.py",
+        "lexmortise/rows.py"
+      ]
+    },
+    {
+      "id": "meaning",
+      "name": "术语与引用",
+      "owns": "清单合法性和术语文本、别名终点",
+      "paths": [
+        "lexmortise/model.py",
+        "lexmortise/grammar.py",
+        "lexmortise/manifest.py",
+        "lexmortise/graph.py"
+      ]
+    },
+    {
+      "id": "release",
+      "name": "整包放行与制包",
+      "owns": "两种版本读写、成品复读、身份保持",
+      "paths": [
+        "lexmortise/decode.py",
+        "lexmortise/encode.py",
+        "lexmortise/build.py"
+      ]
+    },
+    {
+      "id": "projection",
+      "name": "术语查用",
+      "owns": "查词、键范围、覆盖、对照和文本投影",
+      "paths": [
+        "lexmortise/lookup.py",
+        "lexmortise/browse.py",
+        "lexmortise/coverage.py",
+        "lexmortise/compare.py",
+        "lexmortise/export.py"
+      ]
+    },
+    {
+      "id": "review",
+      "name": "工位核对",
+      "owns": "整包与块地图、逐件批收和错误类型",
+      "paths": [
+        "lexmortise/inspection.py",
+        "lexmortise/receiving.py",
+        "lexmortise/faults.py"
+      ]
+    },
+    {
+      "id": "transport",
+      "name": "本机接单",
+      "owns": "有界输入、样包获取、HTTP 路由和附件输出",
+      "paths": [
+        "lexmortise/assets.py",
+        "lexmortise/intake.py",
+        "lexmortise/limits.py",
+        "lexmortise/reply.py",
+        "lexmortise/routes.py",
+        "lexmortise/server.py",
+        "lexmortise/transport.py"
+      ]
+    },
+    {
+      "id": "examples",
+      "name": "复演输入",
+      "owns": "固定旧新版本和合成字节样例及入口复演",
+      "paths": [
+        "lexmortise/examples.py",
+        "lexmortise/walkthrough.py"
+      ]
+    },
+    {
+      "id": "web",
+      "name": "HTML 工位",
+      "owns": "样包选择、异步请求归属、人工阅读和下载",
+      "paths": [
+        "web"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "compile",
+      "name": "制包",
+      "entry": "POST /lexmortise/api/compile",
+      "success": "新词包复读得七条与词义身份",
+      "failure": "循环别名拒绝",
+      "module_ids": [
+        "transport",
+        "meaning",
+        "codec",
+        "wire",
+        "release"
+      ],
+      "steps": [
+        "校验清单",
+        "编码并复读",
+        "安全下载"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough compile"
+    },
+    {
+      "id": "inspect",
+      "name": "整包核验",
+      "entry": "POST /lexmortise/api/inspect",
+      "success": "等义旧新版与字节身份可分辨",
+      "failure": "尾签错误与块内越界分开",
+      "module_ids": [
+        "transport",
+        "review",
+        "codec",
+        "wire",
+        "meaning",
+        "release"
+      ],
+      "steps": [
+        "读取尾签及首部",
+        "逐块展开并解码",
+        "验证引用图并返回身份"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough inspect"
+    },
+    {
+      "id": "lookup",
+      "name": "查词",
+      "entry": "POST /lexmortise/api/lookup",
+      "success": "返回多跳别名终点及请求语言文本",
+      "failure": "畸形词包不得进入查词",
+      "module_ids": [
+        "transport",
+        "release",
+        "codec",
+        "meaning",
+        "projection"
+      ],
+      "steps": [
+        "复核整包",
+        "解析别名",
+        "命中请求或源语言"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough lookup"
+    },
+    {
+      "id": "browse",
+      "name": "前缀浏览",
+      "entry": "POST /lexmortise/api/browse",
+      "success": "power. 命中两条，有界列出首键",
+      "failure": "语法不正确的前缀拒绝",
+      "module_ids": [
+        "transport",
+        "release",
+        "codec",
+        "projection"
+      ],
+      "steps": [
+        "核验块首与全局顺序",
+        "切出键范围",
+        "返回受限列表"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough browse"
+    },
+    {
+      "id": "coverage",
+      "name": "覆盖核对",
+      "entry": "POST /lexmortise/api/coverage",
+      "success": "日文一个直接实译及两个别名回退",
+      "failure": "错误词包不统计",
+      "module_ids": [
+        "transport",
+        "release",
+        "meaning",
+        "projection"
+      ],
+      "steps": [
+        "核验整包",
+        "按终点分桶",
+        "分别统计直接与别名"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough coverage"
+    },
+    {
+      "id": "compare",
+      "name": "精确对照",
+      "entry": "POST /lexmortise/api/compare",
+      "success": "等义跨版本一致，改译仅直接结构位点变化",
+      "failure": "任一输入畸形阻止差异结论",
+      "module_ids": [
+        "transport",
+        "release",
+        "wire",
+        "meaning",
+        "projection"
+      ],
+      "steps": [
+        "分别核验",
+        "按键对齐",
+        "提交结构变化"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough compare"
+    },
+    {
+      "id": "csv",
+      "name": "语言投影",
+      "entry": "POST /lexmortise/api/csv",
+      "success": "CSV 带每键终点与实际语言",
+      "failure": "不完整输入没有附件",
+      "module_ids": [
+        "transport",
+        "release",
+        "meaning",
+        "projection",
+        "review"
+      ],
+      "steps": [
+        "核验原包",
+        "计算请求语言响应",
+        "编码成文件"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough csv"
+    },
+    {
+      "id": "blocks",
+      "name": "字节块查看",
+      "entry": "POST /lexmortise/api/blocks",
+      "success": "长词表块图给出各区间、展开及存储量",
+      "failure": "块内非法时不发成品读面",
+      "module_ids": [
+        "transport",
+        "release",
+        "codec",
+        "wire",
+        "review"
+      ],
+      "steps": [
+        "解码全部重启块",
+        "检查记录覆盖",
+        "计算位置供查读"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough blocks"
+    },
+    {
+      "id": "repack",
+      "name": "重封",
+      "entry": "POST /lexmortise/api/repack",
+      "success": "改块宽和格式后词义身份不变",
+      "failure": "旧版不能请求压缩块",
+      "module_ids": [
+        "transport",
+        "release",
+        "wire",
+        "codec",
+        "meaning"
+      ],
+      "steps": [
+        "核验来源",
+        "调整分块及存储",
+        "复核成品身份"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough repack"
+    },
+    {
+      "id": "receive",
+      "name": "批收",
+      "entry": "POST /lexmortise/api/receive",
+      "success": "混合件逐件核验且与输入顺序一致",
+      "failure": "批内坏包拒绝且另一请求可成功",
+      "module_ids": [
+        "transport",
+        "release",
+        "wire",
+        "codec",
+        "review"
+      ],
+      "steps": [
+        "确定接收成员",
+        "独立核验",
+        "返回逐件结论"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough receive"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "state_machine",
+      "resource_lifecycle",
+      "error_propagation",
+      "concurrency",
+      "versioning_audit",
+      "export_freeze",
+      "capacity",
+      "policy_rules",
+      "lineage",
+      "snapshot_consistency"
+    ]
+  }
+}

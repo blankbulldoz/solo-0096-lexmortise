@@ -1,0 +1,54 @@
+{
+  "language": "Python + HTML/CSS/JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".js",
+    ".css"
+  ],
+  "build_command": "python3 -m compileall -q lexmortise",
+  "testing": "deferred",
+  "workflow_checks": [
+    {
+      "workflow_id": "compile",
+      "command": "python3 -m lexmortise.walkthrough compile"
+    },
+    {
+      "workflow_id": "inspect",
+      "command": "python3 -m lexmortise.walkthrough inspect"
+    },
+    {
+      "workflow_id": "lookup",
+      "command": "python3 -m lexmortise.walkthrough lookup"
+    },
+    {
+      "workflow_id": "browse",
+      "command": "python3 -m lexmortise.walkthrough browse"
+    },
+    {
+      "workflow_id": "coverage",
+      "command": "python3 -m lexmortise.walkthrough coverage"
+    },
+    {
+      "workflow_id": "compare",
+      "command": "python3 -m lexmortise.walkthrough compare"
+    },
+    {
+      "workflow_id": "csv",
+      "command": "python3 -m lexmortise.walkthrough csv"
+    },
+    {
+      "workflow_id": "blocks",
+      "command": "python3 -m lexmortise.walkthrough blocks"
+    },
+    {
+      "workflow_id": "repack",
+      "command": "python3 -m lexmortise.walkthrough repack"
+    },
+    {
+      "workflow_id": "receive",
+      "command": "python3 -m lexmortise.walkthrough receive"
+    }
+  ]
+}
