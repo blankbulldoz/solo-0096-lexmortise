@@ -24,7 +24,7 @@ python3 -m lexmortise.server --port 8646
 | `lookup` | `input`、`key`、`language` | 请求键、终点、实际语言、文本和回退标记，未找到时 `hit` 为 `null` |
 | `browse` | `input`，可传 `prefix`、`limit` | 匹配总数和前若干键 |
 | `coverage` | `input` | 各语言直接词及别名的实译、回退计数 |
-| `compare` | `left`、`right`，可传 `limit` | 结构变动、词义身份与语言契约变化 |
+| `compare` | `left`、`right`，可传 `limit`、`language` | 结构变动、词义身份与语言契约变化；传 `language` 时附该语言视角对照 |
 | `csv` | `input`、`language` | UTF-8 数据附件，内容逐字保留 |
 | `blocks` | `input` | 块偏移、键区间、字节数、尾签位置 |
 | `repack` | `input`，可传 `version`、`width`、`mode` | 保持词义身份的 `.lxm` 下载 |
@@ -37,6 +37,10 @@ curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
 ```
 
 响应中的拒绝码为固定机器值。普通非法词包返回 HTTP 422。批收在批次形状合法时返回 HTTP 200，成员分别给出放行或拒绝。请求长度、并发槽和连接读超时均有上限。
+
+### 语言视角对照
+
+`compare` 传入 `language` 后，响应在结构对照之外附 `language_view`。它先沿别名解析每个请求键的终点，再按查词同样的回退规则选出实际命中语言与文本，按键去重并按键顺序给出明细（同样受 `limit` 约束）。原因可并存：`text_changed`（实际文本变化，含别名终点译文变化）、`language_changed`（文本逐字相同但实际命中语言变化）、`terminal_changed`（仅终点变化、文本与语言都相同）；另有 `added`、`removed`。汇总分别计数，一个键可同时计入多个原因。该语言只在一侧词包声明时返回 `{"available": false, "only_in": "left|right"}`，两侧均未声明时以 `requested_language` 拒绝；任一词包未通过整包核验时不返回任何部分差异。
 
 ## 复演与样例
 

@@ -1,7 +1,8 @@
 from .faults import Rejected
+from .viewpoint import language_view
 
 
-def compare(left, right, limit):
+def compare(left, right, limit, language=None):
     if type(limit) is not int or not 0 <= limit <= 200:
         raise Rejected('compare_options')
     before = {row.key: row for row in left.entries}
@@ -20,5 +21,9 @@ def compare(left, right, limit):
         totals[kind] += 1
         if kind != 'identical' and len(changes) < limit:
             changes.append(dict(key=key, kind=kind))
-    return dict(identical=left.semantic_id == right.semantic_id,
-                language_contract_changed=left.languages != right.languages, totals=totals, changes=changes)
+    result = dict(identical=left.semantic_id == right.semantic_id,
+                  language_contract_changed=left.languages != right.languages,
+                  totals=totals, changes=changes)
+    if language is not None:
+        result['language_view'] = language_view(left, right, language, limit)
+    return result

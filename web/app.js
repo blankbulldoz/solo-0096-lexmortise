@@ -117,8 +117,27 @@ function render(op, data) {
     grid(['首键', '末键', '载荷偏移', '存储 / 展开', '条数'], data.blocks.map(row => [row.first, row.last, row.payload_offset, `${row.stored} / ${row.expanded}`, row.count]));
   } else if (op === 'compare') {
     const labels = {added: '新增', removed: '移除', changed: '修改', identical: '相同'};
+    const reasonLabels = {text_changed: '实际文本变化', language_changed: '同文但实际语言变化', terminal_changed: '仅终点变化'};
     message = `${data.identical ? '词义身份一致。' : '词义身份不同。'}${data.language_contract_changed ? '语言契约有变。' : ''} ${Object.entries(data.totals).map(([key, value]) => `${labels[key]} ${value}`).join(' · ')}`;
     grid(['术语键', '变化'], data.changes.map(row => [row.key, labels[row.kind]]));
+    const view = data.language_view;
+    if (view) {
+      const heading = document.createElement('h3');
+      if (!view.available) {
+        heading.textContent = `语言视角 ${view.language}：仅${view.only_in === 'left' ? '左侧' : '右侧'}声明，无法按该视角对照`;
+        get('result').append(heading);
+      } else {
+        const t = view.totals;
+        heading.textContent = `语言视角 ${view.language} · 新增 ${t.added} · 移除 ${t.removed} · 变化 ${t.changed} · 相同 ${t.identical}（文本 ${t.text_changed} / 语言 ${t.language_changed} / 终点 ${t.terminal_changed}）`;
+        get('result').append(heading);
+        grid(['术语键', '变化原因', '左侧终点 / 语言 / 文本', '右侧终点 / 语言 / 文本'], view.changes.map(row => [
+          row.key,
+          row.reasons.includes('added') || row.reasons.includes('removed') ? labels[row.reasons[0]] : row.reasons.map(reason => reasonLabels[reason]).join('、'),
+          row.left ? `${row.left.terminal} / ${row.left.language} / ${row.left.text}` : '',
+          row.right ? `${row.right.terminal} / ${row.right.language} / ${row.right.text}` : ''
+        ]));
+      }
+    }
   } else if (op === 'receive') {
     message = `已逐件判断 ${data.members.length} 份输入。`;
     grid(['次序', '结论', '说明'], data.members.map((item, i) => [i + 1, item.accepted ? '放行' : '拒绝', item.accepted ? `${item.bundle.rows} 个术语` : errorText(item.error)]));
@@ -145,6 +164,7 @@ async function operate(event) {
       data.left = input;
       const file = form.get('peerFile');
       data.right = file?.size ? await fileInput(file) : {sample: form.get('peer')};
+      if (form.get('compareLanguage')) data.language = form.get('compareLanguage');
     }
     if (['lookup', 'csv'].includes(op)) data.language = form.get('language');
     if (op === 'lookup') data.key = form.get('key');

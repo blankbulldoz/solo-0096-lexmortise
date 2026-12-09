@@ -26,7 +26,10 @@ def repack_request(data):
 
 
 def compare_request(data):
-    return json_reply(compare(open_bundle(data.get('left')), open_bundle(data.get('right')), data.get('limit', 50)))
+    language = data.get('language')
+    language = None if language is None or language == '' else language
+    return json_reply(compare(open_bundle(data.get('left')), open_bundle(data.get('right')),
+                              data.get('limit', 50), language))
 
 
 def for_bundle(operation):
