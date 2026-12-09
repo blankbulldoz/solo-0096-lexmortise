@@ -10,7 +10,7 @@ from .limits import MAX_FILE, MAX_UNPACKED
 from .model import Bundle
 
 
-def decode(wire):
+def decode(wire, cache=None):
     if len(wire) > MAX_FILE:
         raise Rejected('input_capacity')
     cursor = Cursor(open_seal(wire))
@@ -18,7 +18,7 @@ def decode(wire):
     entries, blocks = [], []
     remaining = MAX_UNPACKED
     for _ in range(block_count):
-        rows, block = read_block(cursor, version, languages, row_count - len(entries), remaining)
+        rows, block = read_block(cursor, version, languages, row_count - len(entries), remaining, cache)
         if entries and entries[-1].key >= rows[0].key:
             raise cursor.problem('block_key_order', block.offset)
         entries.extend(rows)

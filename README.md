@@ -28,7 +28,7 @@ python3 -m lexmortise.server --port 8646
 | `csv` | `input`、`language` | UTF-8 数据附件，内容逐字保留 |
 | `blocks` | `input` | 块偏移、键区间、字节数、尾签位置 |
 | `repack` | `input`，可传 `version`、`width`、`mode` | 保持词义身份的 `.lxm` 下载 |
-| `receive` | `members` | 与请求原序一致的逐件放行结果 |
+| `receive` | `members` | 与请求原序一致的逐件放行结果，附整批与逐件的展开、解析工作量 |
 
 ```bash
 curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
@@ -36,7 +36,7 @@ curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
   --data '{"input":{"sample":"workshop"},"key":"shortcut.lock","language":"zh"}'
 ```
 
-响应中的拒绝码为固定机器值。普通非法词包返回 HTTP 422。批收在批次形状合法时返回 HTTP 200，成员分别给出放行或拒绝。请求长度、并发槽和连接读超时均有上限。
+响应中的拒绝码为固定机器值。普通非法词包返回 HTTP 422。批收在批次形状合法时返回 HTTP 200，成员分别给出放行或拒绝。请求长度、并发槽和连接读超时均有上限。批收在单个请求周期内维护块复用台账：线上字节完全相同且已通过解压与 CRC 的有效块只展开一次，解析结果再按语言目录区分；失败块不入台账，每件仍按自己的字节位置独立拒绝。响应的 `effort` 同时给出整批与逐件的块出现数、实际/复用展开数、实际/复用解析数和展开失败数，并附逐件核验口径下的对照工作量。
 
 ## 复演与样例
 
@@ -44,9 +44,10 @@ curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
 python3 -m lexmortise.walkthrough inspect
 python3 -m lexmortise.walkthrough lookup
 python3 -m lexmortise.walkthrough receive
+python3 -m lexmortise.walkthrough receive-dedupe
 ```
 
-走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。其余走查名称对应上表的操作。自动化测试延后。
+走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。`receive-dedupe` 用内置 3072 条长词表制四件（合格、改尾块、换封装、尾部损坏），核对相同块字节只展开一次、逐件身份与首个拒绝坐标独立，并复演不同语言目录与块序不相容两种重放及批次顺序互换。其余走查名称对应上表的操作。自动化测试延后。
 
 ## 字节布局
 

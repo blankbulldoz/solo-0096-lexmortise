@@ -7,7 +7,7 @@ from .model import Block
 from .rows import read_rows, write_rows
 
 
-def read_block(cursor, version, languages, remaining_rows, remaining_bytes):
+def read_block(cursor, version, languages, remaining_rows, remaining_bytes, cache=None):
     offset = cursor.at
     codec, count, expanded, stored, crc = cursor.unpack(BLOCK)
     if codec not in ((RAW,) if version == 1 else (RAW, ZLIB)):
@@ -17,6 +17,8 @@ def read_block(cursor, version, languages, remaining_rows, remaining_bytes):
     if not 1 <= stored <= MAX_BLOCK + 1024:
         raise cursor.problem('stored_capacity', offset)
     payload = cursor.take(stored)
+    if cache is not None:
+        return cache.materialize(offset, codec, count, expanded, crc, payload, languages)
     try:
         decoded = unpack_block(codec, payload, expanded)
     except Rejected as error:

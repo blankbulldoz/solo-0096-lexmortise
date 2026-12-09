@@ -121,7 +121,16 @@ function render(op, data) {
     grid(['术语键', '变化'], data.changes.map(row => [row.key, labels[row.kind]]));
   } else if (op === 'receive') {
     message = `已逐件判断 ${data.members.length} 份输入。`;
-    grid(['次序', '结论', '说明'], data.members.map((item, i) => [i + 1, item.accepted ? '放行' : '拒绝', item.accepted ? `${item.bundle.rows} 个术语` : errorText(item.error)]));
+    if (data.effort) {
+      const e = data.effort;
+      message += ` 原样有效块复用展开 ${e.reused_expansions} 次：实际展开 ${e.expansions} / 逐件 ${e.separate_expansions}，实际解析 ${e.parses} / 逐件 ${e.separate_parses}。`;
+    }
+    grid(['次序', '结论', '说明', '展开（复用）', '解析（复用）'], data.members.map((item, i) => {
+      const effort = item.effort;
+      const expand = effort ? `${effort.expansions}（${effort.reused_expansions}）` : '';
+      const parse = effort ? `${effort.parses}（${effort.reused_parses}）` : '';
+      return [i + 1, item.accepted ? '放行' : '拒绝', item.accepted ? `${item.bundle.rows} 个术语` : errorText(item.error), expand, parse];
+    }));
   } else {
     save(data, op === 'csv' ? 'projection.csv' : op === 'compile' ? 'compiled.lxm' : 'repacked.lxm');
     message = `开始下载 ${data.size} 字节。`;

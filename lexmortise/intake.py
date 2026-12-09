@@ -46,5 +46,5 @@ def intake(spec):
     return data
 
 
-def open_bundle(spec):
-    return decode(intake(spec))
+def open_bundle(spec, cache=None):
+    return decode(intake(spec), cache)
