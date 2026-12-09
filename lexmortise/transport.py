@@ -30,5 +30,7 @@ def send(handler, reply):
     handler.send_header('Content-Security-Policy', "default-src 'self'; object-src 'none'; frame-ancestors 'none'")
     if reply.filename:
         handler.send_header('Content-Disposition', f'attachment; filename="{reply.filename}"')
+    for name, value in (reply.headers or {}).items():
+        handler.send_header(name, value)
     handler.end_headers()
     handler.wfile.write(reply.content)

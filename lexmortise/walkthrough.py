@@ -4,11 +4,13 @@ import base64
 from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 import json
+import statistics
 import threading
+import time
 from urllib.error import HTTPError
-from urllib.request import urlopen
+from urllib.request import Request, urlopen
 
-from .examples import workshop
+from .examples import sample, supplement, workshop, workshop_supplement
 from .server import API, WorkshopServer
 
 
@@ -49,6 +51,18 @@ class HTTPDesk:
 
     def api(self, route, **body):
         return self.request(API + route, body)
+
+    def attachment(self, route, **body):
+        """Return status, headers and bytes for one attachment-producing call."""
+        encoded = json.dumps(body, ensure_ascii=False).encode('utf-8')
+        request = Request(self.address + API + route, encoded,
+                          {'Content-Type': 'application/json'})
+        try:
+            response = urlopen(request, timeout=5)
+        except HTTPError as error:
+            response = error
+        with response:
+            return response.status, response.headers, response.read()
 
 
 def run(desk, workflow):
@@ -120,11 +134,76 @@ def run(desk, workflow):
             results = [item.result()[1]['members'] for item in (mixed, other)]
         assert [[row['accepted'] for row in group] for group in results] == [[True, False, True], [False, True]]
         return {'accepted': [[row['accepted'] for row in group] for group in results]}
+    if workflow == 'overlay':
+        return overlay_walkthrough(desk, normal, invalid)
+    if workflow == 'overlay-budget':
+        return overlay_budget(desk)
     raise ValueError(workflow)
+
+
+def overlay_walkthrough(desk, base, invalid):
+    delta = workshop_supplement()
+    status, headers, wire = desk.attachment('overlay', input=base, supplement=delta)
+    assert status == 200 and headers.get('Content-Disposition', '').startswith('attachment')
+    direct = desk.api('lookup', input=inline(wire), key='door.lock', language='zh')[1]['hit']
+    alias = desk.api('lookup', input=inline(wire), key='direct.lock', language='zh')[1]['hit']
+    chained = desk.api('lookup', input=inline(wire), key='shortcut.lock', language='zh')[1]['hit']
+    assert direct['text'] == alias['text'] == chained['text'] == '门锁已锁定'
+    assert direct['terminal'] == alias['terminal'] == chained['terminal'] == 'door.lock'
+    unchanged = desk.api('lookup', input=inline(wire), key='screen.glow', language='ja')[1]['hit']
+    assert unchanged['text'] == 'Screen glow' and unchanged['fallback']
+    added, replaced = headers['X-Lexmortise-Added'], headers['X-Lexmortise-Replaced']
+    assert added == 'direct.lock' and replaced == 'door.lock'
+    kind_change = {'languages': ['en', 'zh', 'ja'],
+                   'entries': [{'key': 'door.lock', 'target': 'shortcut.lock'}]}
+    assert reject(desk, base, kind_change) == 'supplement_kind_change'
+    assert reject(desk, base, {'entries': [{'key': 'x', 'target': 'missing.key'}]}) == 'alias_missing'
+    assert reject(desk, base, {'entries': [{'key': 'x', 'target': 'x'}]}) == 'alias_cycle'
+    assert reject(desk, invalid, delta) == 'prefix_span'
+    assert reject(desk, example('short'), delta) == 'seal_mismatch'
+    assert reject(desk, base, {'entries': [{'key': 'door.lock', 'texts': {'fr': 'Porte'}}]}) == 'supplement_text_languages'
+    assert reject(desk, base, {'languages': ['en', 'zh'], 'entries': [
+        {'key': 'door.lock', 'texts': {'zh': '门锁已锁定'}}]}) == 'supplement_languages'
+    status, report = desk.api('overlay', input=base, supplement=delta, deliver=False)
+    assert status == 200 and report['added'] == ['direct.lock'] and report['replaced'] == ['door.lock']
+    assert report['base_wire_id'] == desk.api('inspect', input=base)[1]['wire_id']
+    unchanged_directory = report['languages'] == desk.api('inspect', input=base)[1]['languages']
+    assert unchanged_directory
+    status, headers, recovered = desk.attachment('overlay', input=base, supplement=delta)
+    assert status == 200 and len(recovered) > 0
+    base_id = desk.api('inspect', input=base)[1]['semantic_id']
+    assert desk.api('inspect', input=inline(recovered))[1]['semantic_id'] != base_id
+    return {'terminal': direct['terminal'], 'zh': direct['text'], 'alias': alias['text'],
+            'chained': chained['text'], 'unchanged': unchanged['text'], 'added': report['added'],
+            'replaced': report['replaced'], 'rows': report['rows'], 'recovered': len(recovered)}
+
+
+def reject(desk, base, delta):
+    status, _, payload = desk.attachment('overlay', input=base, supplement=delta)
+    assert status == 422
+    return json.loads(payload)['error']['code']
+
+
+def overlay_budget(desk):
+    """Five end-to-end deliveries over the 3072-row table, median under budget."""
+    base, delta = inline(sample('long')), supplement('long')
+    timings = []
+    for _ in range(5):
+        started = time.perf_counter()
+        status, headers, wire = desk.attachment('overlay', input=base, supplement=delta)
+        assert status == 200 and len(wire) > 0
+        timings.append((time.perf_counter() - started) * 1000)
+    assert headers['X-Lexmortise-Added'] == 'panel.indicator.l0002.entry'
+    assert headers['X-Lexmortise-Replaced'] == 'panel.indicator.l0002'
+    hit = desk.api('lookup', input=inline(wire), key='panel.indicator.l0002.entry', language='zh')[1]['hit']
+    assert hit['terminal'] == 'panel.indicator.l0002' and hit['text'].startswith('指示灯 0002 · 升级后')
+    median = statistics.median(timings)
+    assert median <= 500
+    return {'median_ms': round(median, 2), 'samples_ms': [round(value, 2) for value in timings]}
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='复演真实本地 HTTP 工作流')
-    parser.add_argument('workflow', choices=('compile', 'inspect', 'lookup', 'browse', 'coverage', 'compare', 'csv', 'blocks', 'repack', 'receive'))
+    parser.add_argument('workflow', choices=('compile', 'inspect', 'lookup', 'browse', 'coverage', 'compare', 'csv', 'blocks', 'repack', 'receive', 'overlay', 'overlay-budget'))
     with local_workshop() as desk:
         print(json.dumps(run(desk, parser.parse_args().workflow), ensure_ascii=False))

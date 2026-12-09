@@ -2,6 +2,16 @@
 
 词榫在浏览器编制和验收设备用的离线术语词包。选用工位样例后，可以查出多跳别名的终点，比较两份完整词包，查看重启块字节图，并导出供应商可复核的 CSV。数据为合成示例，服务仅监听本机回环地址。
 
+## 增量交付
+
+产线固件镜像冻结后，现场只下发少量改译和新增术语。`overlay` 入口接收一份底包（`input`）与一份只含增量的补充清单（`supplement`）：
+
+- 补充清单直接词只写要更新的语言槽；底包已有该直接词时逐槽替换，新增键必须带源语言文本。
+- 补充清单别名可指向底包任意键（含多跳别名）；底包已有多跳别名立即解析到新文本。
+- 未涉及的键和语言目录保持原样；补充清单若声明 `languages` 必须与底包完全一致。
+- 变更底包词条类型（直接词改别名或别名改直接词）拒绝整次交付；底包结构异常、别名引用缺失或成环同样拒绝，且无可下载成品。
+- 每次都重新编码并复读成品，交付附 `X-Lexmortise-Added`、`X-Lexmortise-Replaced` 响应头列出新增与替换的键。
+
 ## 运行
 
 需要 Python 3.10 或更高版本，依赖标准库。浏览器使用原生 HTML、CSS 和 JavaScript。
@@ -28,6 +38,7 @@ python3 -m lexmortise.server --port 8646
 | `csv` | `input`、`language` | UTF-8 数据附件，内容逐字保留 |
 | `blocks` | `input` | 块偏移、键区间、字节数、尾签位置 |
 | `repack` | `input`，可传 `version`、`width`、`mode` | 保持词义身份的 `.lxm` 下载 |
+| `overlay` | `input`、`supplement`，可传 `deliver`、`version`、`width`、`mode` | 底包加增量后复读的 `.lxm` 下载；`deliver:false` 只返回新增与替换键 |
 | `receive` | `members` | 与请求原序一致的逐件放行结果 |
 
 ```bash
@@ -44,6 +55,8 @@ curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
 python3 -m lexmortise.walkthrough inspect
 python3 -m lexmortise.walkthrough lookup
 python3 -m lexmortise.walkthrough receive
+python3 -m lexmortise.walkthrough overlay
+python3 -m lexmortise.walkthrough overlay-budget
 ```
 
 走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。其余走查名称对应上表的操作。自动化测试延后。

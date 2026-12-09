@@ -4,11 +4,16 @@ from .integrity import fingerprint
 from .manifest import read_manifest
 
 
-def checked_pack(languages, entries, **options):
+def verified_pack(languages, entries, **options):
     wire = encode(languages, entries, **options)
-    if decode(wire).semantic_id != fingerprint(languages, entries):
+    bundle = decode(wire)
+    if bundle.semantic_id != fingerprint(languages, entries):
         raise RuntimeError('identity changed during encoding')
-    return wire
+    return wire, bundle
+
+
+def checked_pack(languages, entries, **options):
+    return verified_pack(languages, entries, **options)[0]
 
 
 def compile_manifest(document, **options):

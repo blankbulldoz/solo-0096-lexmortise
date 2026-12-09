@@ -49,6 +49,14 @@
     {
       "workflow_id": "receive",
       "command": "python3 -m lexmortise.walkthrough receive"
+    },
+    {
+      "workflow_id": "overlay",
+      "command": "python3 -m lexmortise.walkthrough overlay"
+    },
+    {
+      "workflow_id": "overlay-budget",
+      "command": "python3 -m lexmortise.walkthrough overlay-budget"
     }
   ]
 }

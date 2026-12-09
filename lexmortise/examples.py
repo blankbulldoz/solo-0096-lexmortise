@@ -10,6 +10,11 @@ CATALOG = {
     'prefix': '块内前缀校验样例', 'short': '截断词包', 'long': '长词表', 'long-legacy': '旧版长词表',
 }
 
+SUPPLEMENTS = {
+    'workshop': '工位增量：改译门锁并新增一条直达别名',
+    'long': '长词表增量：改译别名终点并新增一条别名',
+}
+
 
 def workshop():
     return {'languages': ['en', 'zh', 'ja'], 'entries': [
@@ -21,6 +26,30 @@ def workshop():
         {'key': 'sensor.wake', 'texts': {'en': 'Wake sensor', 'zh': '唤醒传感器'}},
         {'key': 'screen.glow', 'texts': {'en': 'Screen glow', 'zh': '屏幕亮度'}},
     ]}
+
+
+def workshop_supplement():
+    """Delta over ``workshop``: replace one direct text and add one alias."""
+    return {'languages': ['en', 'zh', 'ja'], 'entries': [
+        {'key': 'door.lock', 'texts': {'zh': '门锁已锁定'}},
+        {'key': 'direct.lock', 'target': 'shortcut.lock'},
+    ]}
+
+
+def long_supplement():
+    """Delta over ``long``: touch an alias endpoint and add another alias."""
+    return {'languages': ['en', 'zh'], 'entries': [
+        {'key': 'panel.indicator.l0002', 'texts': {'zh': '指示灯 0002 · 升级后请先断电。'}},
+        {'key': 'panel.indicator.l0002.entry', 'target': 'panel.indicator.l0002'},
+    ]}
+
+
+def supplement(name):
+    if name == 'workshop':
+        return workshop_supplement()
+    if name == 'long':
+        return long_supplement()
+    raise KeyError(name)
 
 
 def long_manifest():

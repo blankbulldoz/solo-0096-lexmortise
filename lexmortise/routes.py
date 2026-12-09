@@ -3,12 +3,13 @@ from .browse import browse
 from .build import compile_manifest, repack
 from .compare import compare
 from .coverage import coverage
-from .examples import CATALOG, sample, workshop
+from .examples import CATALOG, SUPPLEMENTS, sample, supplement, workshop
 from .export import projection_csv
 from .faults import Rejected
 from .inspection import block_map, describe
 from .intake import open_bundle
 from .lookup import Lookup
+from .overlay import apply_overlay
 from .receiving import receive
 from .reply import download, json_reply
 
@@ -23,6 +24,22 @@ def compile_request(data):
 
 def repack_request(data):
     return download(repack(open_bundle(data.get('input')), **options(data)), 'repacked.lxm')
+
+
+def overlay_request(data):
+    pack_options = {name: data[name] for name in ('version', 'width', 'mode') if name in data}
+    wire, report = apply_overlay(open_bundle(data.get('input')), data.get('supplement'), **pack_options)
+    deliver = data.get('deliver', True)
+    if deliver is not True:
+        if deliver is not False:
+            raise Rejected('overlay_options')
+        return json_reply(report)
+    headers = {
+        'X-Lexmortise-Added': ','.join(report['added']),
+        'X-Lexmortise-Replaced': ','.join(report['replaced']),
+        'X-Lexmortise-Wire-Id': report['wire_id'],
+    }
+    return download(wire, 'overlay.lxm', headers=headers)
 
 
 def compare_request(data):
@@ -42,6 +59,7 @@ def csv_request(data):
 
 POST = {
     'compile': compile_request, 'repack': repack_request, 'compare': compare_request,
+    'overlay': overlay_request,
     'inspect': for_bundle(lambda bundle, _: describe(bundle)),
     'lookup': for_bundle(lambda bundle, data: {'hit': Lookup(bundle, data.get('language')).get(grammar.key(data.get('key')))}),
     'browse': for_bundle(lambda bundle, data: browse(bundle, data.get('prefix', ''), data.get('limit', 30))),
@@ -53,7 +71,10 @@ POST = {
 
 def get_api(path):
     if path == 'examples':
-        return json_reply(dict(samples=CATALOG, manifest=workshop()))
+        return json_reply(dict(samples=CATALOG, manifest=workshop(), supplements=SUPPLEMENTS,
+                               supplement=supplement('workshop')))
+    if path == 'supplements':
+        return json_reply(dict(samples=SUPPLEMENTS, supplement=supplement('workshop')))
     if path.startswith('examples/'):
         name = path.removeprefix('examples/')
         if name in CATALOG:

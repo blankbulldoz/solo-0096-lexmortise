@@ -1,6 +1,6 @@
 const api = '/lexmortise/api/';
 const get = id => document.getElementById(id);
-const names = {prefix_span:'块内前缀越界', seal_mismatch:'末尾完整性校验失败', alias_cycle:'别名成环', alias_missing:'别名目标缺失', requested_language:'词包未声明该语言', short_input:'字节未收齐', packing_options:'存储模式与版本不兼容', input_capacity:'输入超过 4 MiB', key_syntax:'术语键格式不正确', block_capacity:'块超出容量', block_count:'块数量超出容量', route_missing:'入口不存在'};
+const names = {prefix_span:'块内前缀越界', seal_mismatch:'末尾完整性校验失败', alias_cycle:'别名成环', alias_missing:'别名目标缺失', requested_language:'词包未声明该语言', short_input:'字节未收齐', packing_options:'存储模式与版本不兼容', input_capacity:'输入超过 4 MiB', key_syntax:'术语键格式不正确', block_capacity:'块超出容量', block_count:'块数量超出容量', route_missing:'入口不存在', supplement_shape:'补充清单结构不完整', supplement_languages:'补充清单语言目录与底包不一致', supplement_rows:'补充清单条数超出范围', supplement_entry:'补充清单词条结构不正确', supplement_duplicate:'补充清单重复键', supplement_source:'新增直接词缺少源语言文本', supplement_text_languages:'补充清单引用了未声明语言', supplement_kind_change:'不得改变底包词条类型', overlay_options:'增量交付选项不正确'};
 let source = null;
 let epoch = 0;
 let actionId = 0;
@@ -122,8 +122,11 @@ function render(op, data) {
   } else if (op === 'receive') {
     message = `已逐件判断 ${data.members.length} 份输入。`;
     grid(['次序', '结论', '说明'], data.members.map((item, i) => [i + 1, item.accepted ? '放行' : '拒绝', item.accepted ? `${item.bundle.rows} 个术语` : errorText(item.error)]));
+  } else if (op === 'overlay-report') {
+    message = `已复读 ${data.rows} 个术语。`;
+    fields(get('result'), [['新增键', data.added.join('、') || '—'], ['替换键', data.replaced.join('、') || '—'], ['成品语义身份', data.semantic_id], ['成品字节', data.size]]);
   } else {
-    save(data, op === 'csv' ? 'projection.csv' : op === 'compile' ? 'compiled.lxm' : 'repacked.lxm');
+    save(data, op === 'csv' ? 'projection.csv' : op === 'compile' ? 'compiled.lxm' : op === 'overlay' ? 'overlay.lxm' : 'repacked.lxm');
     message = `开始下载 ${data.size} 字节。`;
   }
   status(get('message'), message);
@@ -155,7 +158,12 @@ async function operate(event) {
       try { data.manifest = JSON.parse(form.get('manifest')); }
       catch { throw new Error('术语清单应为有效的 JSON。'); }
     }
-    const result = await call(op, data);
+    if (['overlay', 'overlay-report'].includes(op)) {
+      try { data.supplement = JSON.parse(form.get('supplement')); }
+      catch { throw new Error('补充清单应为有效的 JSON。'); }
+      data.deliver = op === 'overlay';
+    }
+    const result = await call(op === 'overlay-report' ? 'overlay' : op, data);
     if (id === actionId && revision === epoch) render(op, result);
   } catch (error) {
     if (id === actionId && revision === epoch) status(get('message'), errorText(error), true);
@@ -185,6 +193,7 @@ async function start() {
       get('batch').append(label);
     }
     get('manifest').value = JSON.stringify(catalogue.manifest, null, 2);
+    if (catalogue.supplement) get('supplement').value = JSON.stringify(catalogue.supplement, null, 2);
     await inspect();
   } catch (error) {
     status(get('verdict'), errorText(error), true);

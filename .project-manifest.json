@@ -63,6 +63,14 @@
       ]
     },
     {
+      "id": "increment",
+      "name": "增量交付",
+      "owns": "底包冻结、补充清单合并、新增与替换键清单",
+      "paths": [
+        "lexmortise/overlay.py"
+      ]
+    },
+    {
       "id": "review",
       "name": "工位核对",
       "owns": "整包与块地图、逐件批收和错误类型",
@@ -303,6 +311,27 @@
         "返回逐件结论"
       ],
       "verification": "python3 -m lexmortise.walkthrough receive"
+    },
+    {
+      "id": "overlay",
+      "name": "增量交付",
+      "entry": "POST /lexmortise/api/overlay",
+      "success": "底包加补充清单复读为独立词包，多跳别名命中新文本，未涉及键与目录不变",
+      "failure": "改动词条类型、底包异常或引用缺失时整次拒绝且无可下载成品",
+      "module_ids": [
+        "transport",
+        "meaning",
+        "release",
+        "increment",
+        "codec",
+        "wire"
+      ],
+      "steps": [
+        "读取底包并完成整包核验",
+        "按增量合并直接文本与别名边",
+        "复读成品并报告新增与替换的键"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough overlay"
     }
   ],
   "complexity": {
@@ -318,5 +347,6 @@
       "lineage",
       "snapshot_consistency"
     ]
-  }
+  },
+  "capability_families": null
 }
