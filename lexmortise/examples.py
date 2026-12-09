@@ -1,4 +1,5 @@
 from functools import lru_cache
+import unicodedata
 
 from .blocks import pack_expanded
 from .build import compile_manifest
@@ -8,6 +9,7 @@ from .integrity import seal
 CATALOG = {
     'workshop': '工位词包', 'legacy': '旧版同义词包', 'revision': '改译词包',
     'prefix': '块内前缀校验样例', 'short': '截断词包', 'long': '长词表', 'long-legacy': '旧版长词表',
+    'cafe': '反查碰撞样例',
 }
 
 
@@ -20,6 +22,19 @@ def workshop():
         {'key': 'power.wait', 'texts': {'en': 'Waiting for power'}},
         {'key': 'sensor.wake', 'texts': {'en': 'Wake sensor', 'zh': '唤醒传感器'}},
         {'key': 'screen.glow', 'texts': {'en': 'Screen glow', 'zh': '屏幕亮度'}},
+    ]}
+
+
+def cafe():
+    sentence = 'Café 网络已连接'
+    decomposed = unicodedata.normalize('NFD', sentence)
+    return {'languages': ['en', 'zh'], 'entries': [
+        {'key': 'wifi.cafe', 'texts': {'en': 'Café link ready', 'zh': sentence}},
+        {'key': 'wifi.cafe.panel', 'target': 'wifi.cafe'},
+        {'key': 'wifi.cafe.tile', 'target': 'wifi.cafe'},
+        {'key': 'wifi.relay', 'texts': {'en': 'Relay link ready', 'zh': decomposed}},
+        {'key': 'wifi.notice', 'texts': {'en': sentence}},
+        {'key': 'wifi.notice.badge', 'target': 'wifi.notice'},
     ]}
 
 
@@ -46,6 +61,8 @@ def sample(name):
         return sample('workshop')[:-5]
     if name in ('long', 'long-legacy'):
         return compile_manifest(long_manifest(), version=1 if name == 'long-legacy' else 2, width=48)
+    if name == 'cafe':
+        return compile_manifest(cafe(), width=4)
     document = workshop()
     if name == 'revision':
         document['entries'][0]['texts']['zh'] = '门锁已闭合'

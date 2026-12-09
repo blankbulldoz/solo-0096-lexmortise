@@ -22,6 +22,7 @@ python3 -m lexmortise.server --port 8646
 | `compile` | `manifest`，可传 `version`、`width`、`mode` | 复读后的 `.lxm` 下载 |
 | `inspect` | `input` | 字节身份、词义身份、版本、大小及目录统计 |
 | `lookup` | `input`、`key`、`language` | 请求键、终点、实际语言、文本和回退标记，未找到时 `hit` 为 `null` |
+| `reverse` | `input`、`text`、`language`，可传 `fallback` | 按文案精确反查的分组：实际语言、终点、可命中的键、词包原文和回退标记 |
 | `browse` | `input`，可传 `prefix`、`limit` | 匹配总数和前若干键 |
 | `coverage` | `input` | 各语言直接词及别名的实译、回退计数 |
 | `compare` | `left`、`right`，可传 `limit` | 结构变动、词义身份与语言契约变化 |
@@ -43,10 +44,11 @@ curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
 ```bash
 python3 -m lexmortise.walkthrough inspect
 python3 -m lexmortise.walkthrough lookup
+python3 -m lexmortise.walkthrough reverse
 python3 -m lexmortise.walkthrough receive
 ```
 
-走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。其余走查名称对应上表的操作。自动化测试延后。
+走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。`cafe` 让同一句文案以预组合和分解写法落在两个独立终点，第三个终点只有源语言版本，供反查核对规范等价、碰撞分组与回退。其余走查名称对应上表的操作。自动化测试延后。
 
 ## 字节布局
 

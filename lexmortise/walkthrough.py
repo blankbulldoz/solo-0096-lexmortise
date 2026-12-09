@@ -5,6 +5,8 @@ from contextlib import contextmanager
 from concurrent.futures import ThreadPoolExecutor
 import json
 import threading
+import time
+import unicodedata
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
@@ -78,6 +80,47 @@ def run(desk, workflow):
         assert fallback['fallback'] and fallback['language'] == 'en' and missing['hit'] is None
         assert desk.api('lookup', input=invalid, key='door.lock', language='zh')[0] == 422
         return {'terminal': translated['terminal'], 'translated': translated['text'], 'fallback': fallback['text']}
+    if workflow == 'reverse':
+        sentence = 'Café 网络已连接'
+        decomposed = unicodedata.normalize('NFD', sentence)
+        direct = desk.api('reverse', input=example('cafe'), text=sentence, language='zh')
+        assert direct[0] == 200
+        (group,) = direct[1]['groups']
+        assert group['language'] == 'zh' and not group['fallback']
+        assert [hit['terminal'] for hit in group['endpoints']] == ['wifi.cafe', 'wifi.relay']
+        assert group['endpoints'][0]['keys'] == ['wifi.cafe', 'wifi.cafe.panel', 'wifi.cafe.tile']
+        assert group['endpoints'][0]['text'] == sentence
+        assert group['endpoints'][1]['text'] == decomposed and decomposed != sentence
+        same = desk.api('reverse', input=example('cafe'), text=decomposed, language='zh')[1]
+        assert same == direct[1]
+        for altered in (sentence.replace('C', 'c'), ' ' + sentence, sentence.replace('网', '網')):
+            empty = desk.api('reverse', input=example('cafe'), text=altered, language='zh')
+            assert empty[0] == 200 and empty[1]['groups'] == []
+        full = desk.api('reverse', input=example('cafe'), text=sentence, language='zh', fallback=True)[1]
+        assert [row['language'] for row in full['groups']] == ['zh', 'en']
+        fallen = full['groups'][1]
+        assert fallen['fallback'] and fallen['endpoints'] == [
+            {'terminal': 'wifi.notice', 'keys': ['wifi.notice', 'wifi.notice.badge'], 'text': sentence}]
+        rejected = desk.api('reverse', input=example('prefix'), text=sentence, language='zh')
+        assert rejected[0] == 422 and 'groups' not in rejected[1]
+        again = desk.api('reverse', input=example('cafe'), text=sentence, language='zh', fallback=True)[1]
+        assert again == full
+        probe = '指示灯 0002 · 切换模式前请检查外壳。'
+        desk.api('reverse', input=example('long'), text=probe, language='zh', fallback=True)
+        timings, hits = [], None
+        for _ in range(5):
+            start = time.perf_counter()
+            status, hits = desk.api('reverse', input=example('long'), text=probe, language='zh', fallback=True)
+            timings.append(time.perf_counter() - start)
+            assert status == 200
+        endpoint = hits['groups'][0]['endpoints'][0]
+        assert endpoint['terminal'] == 'panel.indicator.l0002'
+        assert endpoint['keys'] == ['panel.indicator.l0002', 'panel.indicator.l0003']
+        median = sorted(timings)[len(timings) // 2]
+        assert median <= 0.25, timings
+        return {'collision': [hit['terminal'] for hit in group['endpoints']],
+                'fallback_group': fallen['endpoints'][0]['terminal'],
+                'median_ms': round(median * 1000, 2)}
     if workflow == 'browse':
         result = desk.api('browse', input=normal, prefix='power.', limit=1)[1]
         assert result['count'] == 2 and result['entries'][0]['key'] == 'power.ready'
@@ -125,6 +168,6 @@ def run(desk, workflow):
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description='复演真实本地 HTTP 工作流')
-    parser.add_argument('workflow', choices=('compile', 'inspect', 'lookup', 'browse', 'coverage', 'compare', 'csv', 'blocks', 'repack', 'receive'))
+    parser.add_argument('workflow', choices=('compile', 'inspect', 'lookup', 'reverse', 'browse', 'coverage', 'compare', 'csv', 'blocks', 'repack', 'receive'))
     with local_workshop() as desk:
         print(json.dumps(run(desk, parser.parse_args().workflow), ensure_ascii=False))

@@ -3,7 +3,7 @@ from .browse import browse
 from .build import compile_manifest, repack
 from .compare import compare
 from .coverage import coverage
-from .examples import CATALOG, sample, workshop
+from .examples import CATALOG, cafe, sample, workshop
 from .export import projection_csv
 from .faults import Rejected
 from .inspection import block_map, describe
@@ -11,6 +11,7 @@ from .intake import open_bundle
 from .lookup import Lookup
 from .receiving import receive
 from .reply import download, json_reply
+from .reverse import reverse
 
 
 def options(data):
@@ -44,6 +45,7 @@ POST = {
     'compile': compile_request, 'repack': repack_request, 'compare': compare_request,
     'inspect': for_bundle(lambda bundle, _: describe(bundle)),
     'lookup': for_bundle(lambda bundle, data: {'hit': Lookup(bundle, data.get('language')).get(grammar.key(data.get('key')))}),
+    'reverse': for_bundle(lambda bundle, data: reverse(bundle, data.get('language'), data.get('text'), data.get('fallback', False))),
     'browse': for_bundle(lambda bundle, data: browse(bundle, data.get('prefix', ''), data.get('limit', 30))),
     'coverage': for_bundle(lambda bundle, _: coverage(bundle)),
     'blocks': for_bundle(lambda bundle, _: block_map(bundle)),
@@ -53,7 +55,8 @@ POST = {
 
 def get_api(path):
     if path == 'examples':
-        return json_reply(dict(samples=CATALOG, manifest=workshop()))
+        return json_reply(dict(samples=CATALOG, manifest=workshop(),
+                               manifests={'workshop': workshop(), 'cafe': cafe()}))
     if path.startswith('examples/'):
         name = path.removeprefix('examples/')
         if name in CATALOG:

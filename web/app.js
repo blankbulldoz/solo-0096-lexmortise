@@ -1,9 +1,10 @@
 const api = '/lexmortise/api/';
 const get = id => document.getElementById(id);
-const names = {prefix_span:'块内前缀越界', seal_mismatch:'末尾完整性校验失败', alias_cycle:'别名成环', alias_missing:'别名目标缺失', requested_language:'词包未声明该语言', short_input:'字节未收齐', packing_options:'存储模式与版本不兼容', input_capacity:'输入超过 4 MiB', key_syntax:'术语键格式不正确', block_capacity:'块超出容量', block_count:'块数量超出容量', route_missing:'入口不存在'};
+const names = {prefix_span:'块内前缀越界', seal_mismatch:'末尾完整性校验失败', alias_cycle:'别名成环', alias_missing:'别名目标缺失', requested_language:'词包未声明该语言', short_input:'字节未收齐', packing_options:'存储模式与版本不兼容', input_capacity:'输入超过 4 MiB', key_syntax:'术语键格式不正确', block_capacity:'块超出容量', block_count:'块数量超出容量', route_missing:'入口不存在', text_shape:'文案长度不在 1–1024 之间', text_character:'文案含控制字符', text_size:'文案超出 1024 字节', reverse_options:'反查选项不正确'};
 let source = null;
 let epoch = 0;
 let actionId = 0;
+let manifests = {};
 
 function errorText(error) {
   const label = names[error.code] || (error.code ? `请求被拒绝（${error.code}）` : error.message || '连接失败');
@@ -49,7 +50,7 @@ function fields(node, rows) {
   }));
 }
 
-function grid(headings, rows) {
+function table(headings, rows) {
   const table = document.createElement('table');
   for (const [section, items] of [[table.createTHead(), [headings]], [table.createTBody(), rows]]) {
     for (const values of items) {
@@ -61,7 +62,11 @@ function grid(headings, rows) {
       }
     }
   }
-  get('result').replaceChildren(table);
+  return table;
+}
+
+function grid(headings, rows) {
+  get('result').replaceChildren(table(headings, rows));
 }
 
 async function inspect() {
@@ -107,6 +112,15 @@ function render(op, data) {
       fields(list, [['请求键', data.hit.key], ['终点', data.hit.terminal], ['实际语言', data.hit.language], ['文本', data.hit.text]]);
       get('result').append(list);
     }
+  } else if (op === 'reverse') {
+    const total = data.groups.reduce((sum, group) => sum + group.endpoints.length, 0);
+    const collisions = data.groups.filter(group => group.endpoints.length > 1).length;
+    message = total ? `命中 ${total} 个终点，分 ${data.groups.length} 组${collisions ? `，其中 ${collisions} 组为同句碰撞` : ''}。` : '请求合法，没有命中的文案。';
+    for (const group of data.groups) {
+      const title = document.createElement('h3');
+      title.textContent = group.fallback ? `实际语言 ${group.language} · 源语言回退` : `实际语言 ${group.language} · 实译`;
+      get('result').append(title, table(['终点', '可命中的键', '词包原文'], group.endpoints.map(hit => [hit.terminal, hit.keys.join('、'), hit.text])));
+    }
   } else if (op === 'browse') {
     message = `共 ${data.count} 个匹配键，显示前 ${data.entries.length} 个。`;
     grid(['键', '别名目标', '直接语言'], data.entries.map(row => [row.key, row.target, row.languages.join('、')]));
@@ -146,8 +160,12 @@ async function operate(event) {
       const file = form.get('peerFile');
       data.right = file?.size ? await fileInput(file) : {sample: form.get('peer')};
     }
-    if (['lookup', 'csv'].includes(op)) data.language = form.get('language');
+    if (['lookup', 'csv', 'reverse'].includes(op)) data.language = form.get('language');
     if (op === 'lookup') data.key = form.get('key');
+    if (op === 'reverse') {
+      data.text = form.get('text');
+      data.fallback = form.get('fallback') === '1';
+    }
     if (op === 'browse') data.prefix = form.get('prefix');
     if (op === 'receive') data.members = form.getAll('member').map(sample => ({sample}));
     if (['compile', 'repack'].includes(op)) Object.assign(data, {version: Number(form.get('version')), width: Number(form.get('width')), mode: form.get('mode')});
@@ -165,14 +183,21 @@ async function operate(event) {
 async function start() {
   for (const wrapper of document.querySelectorAll('[data-packing]')) wrapper.append(get('packing').content.cloneNode(true));
   for (const form of document.querySelectorAll('form')) form.addEventListener('submit', operate);
-  get('sample').addEventListener('change', () => { get('upload').value = ''; inspect(); });
+  get('sample').addEventListener('change', () => {
+    get('upload').value = '';
+    const editable = manifests[get('sample').value];
+    if (editable) get('manifest').value = JSON.stringify(editable, null, 2);
+    inspect();
+  });
   get('upload').addEventListener('change', inspect);
   for (const tab of get('tabs').querySelectorAll('button')) tab.addEventListener('click', () => {
     for (const peer of get('tabs').querySelectorAll('button')) peer.setAttribute('aria-pressed', peer === tab);
-    for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = ![tab.dataset.view, tab.dataset.view === 'lookup' ? 'browse' : ''].includes(panel.dataset.panel);
+    const views = tab.dataset.view === 'lookup' ? ['lookup', 'browse', 'trace'] : [tab.dataset.view];
+    for (const panel of document.querySelectorAll('[data-panel]')) panel.hidden = !views.includes(panel.dataset.panel);
   });
   try {
     const catalogue = await call('examples');
+    manifests = catalogue.manifests || {};
     for (const select of [get('sample'), ...document.querySelectorAll('[data-samples]')]) {
       select.append(...Object.entries(catalogue.samples).map(([id, label]) => option(id, label)));
     }
