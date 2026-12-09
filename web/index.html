@@ -11,7 +11,7 @@
 <section class="bench" aria-label="词包操作">
 <div class="workspace">
 <nav aria-label="操作方式" id="tabs">
-<button type="button" data-view="lookup" aria-pressed="true">查读</button><button type="button" data-view="blocks" aria-pressed="false">块图</button><button type="button" data-view="compare" aria-pressed="false">对照</button><button type="button" data-view="receive" aria-pressed="false">批收</button><button type="button" data-view="compile" aria-pressed="false">制包</button><button type="button" data-view="repack" aria-pressed="false">重封</button>
+<button type="button" data-view="lookup" aria-pressed="true">查读</button><button type="button" data-view="blocks" aria-pressed="false">块图</button><button type="button" data-view="compare" aria-pressed="false">对照</button><button type="button" data-view="receive" aria-pressed="false">批收</button><button type="button" data-view="rollout" aria-pressed="false">上线</button><button type="button" data-view="compile" aria-pressed="false">制包</button><button type="button" data-view="repack" aria-pressed="false">重封</button>
 </nav>
 <div class="controls">
 <form data-panel="lookup"><label>术语键<input name="key" value="shortcut.lock" maxlength="96" required></label><label>请求语言<select name="language" data-languages></select></label><div class="actions"><button value="lookup">查词</button><button value="csv" formnovalidate>交付 CSV</button><button value="coverage" formnovalidate>翻译覆盖</button></div></form>
@@ -19,6 +19,7 @@
 <form data-panel="blocks" hidden><button value="blocks">读取块图</button></form>
 <form data-panel="compare" hidden><label>对照样例<select name="peer" data-samples></select></label><label>或载入对照词包<input name="peerFile" type="file" accept=".lxm,application/octet-stream"></label><button value="compare">比较完整词包</button></form>
 <form data-panel="receive" hidden><fieldset><legend>接收样例</legend><div id="batch"></div></fieldset><button value="receive">逐件核验</button></form>
+<form data-panel="rollout" hidden><fieldset><legend>工位与交接点清单</legend><label>预设场景<select name="preset"><option value="plain">三工位主线 + 独立线</option><option value="lock">主线首交接本班强制开放</option><option value="deny">中间工位坏包且末交接禁止回退</option></select></label><label>或直接提交清单 JSON<textarea name="rosterJson" rows="10" spellcheck="false"></textarea></label></fieldset><button value="rollout">导出上线步骤</button></form>
 <form data-panel="compile" hidden><label>术语清单<textarea id="manifest" name="manifest" rows="12" spellcheck="false" required></textarea></label><div class="packing" data-packing></div><button value="compile">编制并下载</button></form>
 <form data-panel="repack" hidden><div class="packing" data-packing></div><button value="repack">重封并下载</button></form>
 </div>

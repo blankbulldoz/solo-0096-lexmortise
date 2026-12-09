@@ -11,6 +11,7 @@ from .intake import open_bundle
 from .lookup import Lookup
 from .receiving import receive
 from .reply import download, json_reply
+from .rollout import plan_rollout
 
 
 def options(data):
@@ -48,6 +49,7 @@ POST = {
     'coverage': for_bundle(lambda bundle, _: coverage(bundle)),
     'blocks': for_bundle(lambda bundle, _: block_map(bundle)),
     'csv': csv_request, 'receive': lambda data: json_reply(receive(data.get('members'))),
+    'rollout': lambda data: json_reply(plan_rollout(data.get('roster'))),
 }
 
 

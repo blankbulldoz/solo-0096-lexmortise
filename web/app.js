@@ -98,6 +98,77 @@ function save(blob, name) {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
+function rolloutPreset(kind) {
+  const stations = [
+    {id: 's1', line: 'main', label: '主线首工位', current: {sample: 'workshop'}, candidate: {sample: 'revision'}},
+    {id: 's2', line: 'main', label: '主线中间工位', current: {sample: 'legacy'}, candidate: {sample: kind === 'deny' ? 'prefix' : 'revision'}},
+    {id: 's3', line: 'main', label: '主线末工位', current: {sample: 'workshop'}, candidate: {sample: 'revision'}},
+    {id: 't1', line: 'independent', label: '独立线首工位', current: {sample: 'workshop'}, candidate: {sample: 'legacy'}},
+    {id: 't2', line: 'independent', label: '独立线末工位', current: {sample: 'legacy'}, candidate: {sample: 'workshop'}}
+  ];
+  const handoffs = [
+    {id: 'h1', line: 'main', label: '主线首交接', fallback_allowed: true,
+     ends: [{station: 's1', key: 'shortcut.lock', language: 'zh'}, {station: 's2', key: 'status.secure', language: 'zh'}]},
+    {id: 'h2', line: 'main', label: '主线末交接', fallback_allowed: kind !== 'deny',
+     ends: [{station: 's2', key: 'door.lock', language: 'zh'}, {station: 's3', key: 'shortcut.lock', language: 'zh'}]},
+    {id: 'h3', line: 'independent', label: '独立线交接', fallback_allowed: true,
+     ends: [{station: 't1', key: 'screen.glow', language: 'ja'}, {station: 't2', key: 'screen.glow', language: 'ja'}]}
+  ];
+  const roster = {stations, handoffs};
+  if (kind === 'lock') roster.restrictions = {keep_open: ['h1']};
+  return roster;
+}
+
+function endLine(end) {
+  return `${end.key}@${end.language} → ${end.terminal}（${end.hit_language}${end.fallback ? ' 回退' : ''}）「${end.text}」 ${end.wire_id.slice(0, 12)}`;
+}
+
+function renderRollout(data) {
+  const root = document.createElement('div');
+  root.className = 'rollout';
+  for (const step of data.plan.steps) {
+    const card = document.createElement('article');
+    const head = document.createElement('h3');
+    head.textContent = `第 ${step.step} 步 · 更新 ${step.station}（${step.line === 'main' ? '主线' : '独立线'}）`;
+    card.append(head);
+    const wire = document.createElement('p');
+    wire.textContent = `词包 ${step.bundle.wire_id} · ${step.bundle.bytes} 字节 · 语义 ${step.bundle.semantic_id}`;
+    card.append(wire);
+    const table = document.createElement('table');
+    const body = table.createTBody();
+    for (const row of step.handoffs) {
+      const tr = body.insertRow();
+      tr.insertCell().textContent = row.id;
+      const state = tr.insertCell();
+      state.textContent = row.status === 'open' ? '开放' : `关闭 · ${row.reason}`;
+      state.classList.toggle('bad', row.status === 'closed');
+      tr.insertCell().textContent = row.ends.map(endLine).join(' ⇄ ');
+    }
+    card.append(table);
+    for (const closure of step.closures) {
+      const note = document.createElement('p');
+      const when = closure.resume_when.already_resumable ? '本步后可恢复' : `等 ${closure.resume_when.after_stations_updated.join('、')} 更新完成恢复`;
+      note.textContent = `停线 ${closure.handoff}：自第 ${step.step} 步暂停，${when}。`;
+      note.classList.add('bad');
+      card.append(note);
+    }
+    root.append(card);
+  }
+  const summary = document.createElement('article');
+  summary.innerHTML = `<h3>终态与交付</h3><p>主线关闭 ${data.final.closed_main_count} 处，独立线关闭 ${data.final.closed_independent_count} 处。</p>`;
+  const delivered = document.createElement('p');
+  delivered.textContent = `可交付设备：${data.delivered.map(item => item.station).join('、') || '无'}`;
+  summary.append(delivered);
+  if (data.pending.length) {
+    const pending = document.createElement('p');
+    pending.classList.add('bad');
+    pending.textContent = `待处理：${data.pending.map(item => item.station).join('、')}`;
+    summary.append(pending);
+  }
+  root.append(summary);
+  get('result').replaceChildren(root);
+}
+
 function render(op, data) {
   let message = '已完成。';
   if (op === 'lookup') {
@@ -122,6 +193,9 @@ function render(op, data) {
   } else if (op === 'receive') {
     message = `已逐件判断 ${data.members.length} 份输入。`;
     grid(['次序', '结论', '说明'], data.members.map((item, i) => [i + 1, item.accepted ? '放行' : '拒绝', item.accepted ? `${item.bundle.rows} 个术语` : errorText(item.error)]));
+  } else if (op === 'rollout') {
+    message = data.plan.complete ? `存在完整合法顺序，共 ${data.plan.step_count} 步。` : `无全量合法顺序，可推进 ${data.plan.step_count} 步，${data.pending.length} 台设备待处理。`;
+    renderRollout(data);
   } else {
     save(data, op === 'csv' ? 'projection.csv' : op === 'compile' ? 'compiled.lxm' : 'repacked.lxm');
     message = `开始下载 ${data.size} 字节。`;
@@ -140,7 +214,11 @@ async function operate(event) {
   status(get('message'), '正在处理…');
   try {
     const data = {input};
-    if (!input && !['compile', 'receive'].includes(op)) throw new Error('请选用一个通过核验的词包。');
+    if (!input && !['compile', 'receive', 'rollout'].includes(op)) throw new Error('请选用一个通过核验的词包。');
+    if (op === 'rollout') {
+      const custom = form.get('rosterJson').trim();
+      data.roster = custom ? JSON.parse(custom) : rolloutPreset(form.get('preset'));
+    }
     if (op === 'compare') {
       data.left = input;
       const file = form.get('peerFile');

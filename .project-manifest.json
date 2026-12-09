@@ -102,6 +102,15 @@
       "paths": [
         "web"
       ]
+    },
+    {
+      "id": "rollout",
+      "name": "分批上线",
+      "owns": "工位候选包、交接点查词核对、每步一设备与停线恢复计划",
+      "paths": [
+        "lexmortise/rollout.py",
+        "lexmortise/report.py"
+      ]
     }
   ],
   "workflows": [
@@ -303,6 +312,25 @@
         "返回逐件结论"
       ],
       "verification": "python3 -m lexmortise.walkthrough receive"
+    },
+    {
+      "id": "rollout",
+      "name": "上线重放",
+      "entry": "POST /lexmortise/api/rollout",
+      "success": "三工位主线按每步一设备完成更新，独立线等待期间上线",
+      "failure": "强制开放或坏包名单下仅推进可独立完成的工位并列出约束",
+      "module_ids": [
+        "transport",
+        "rollout",
+        "meaning",
+        "review"
+      ],
+      "steps": [
+        "解析工位与交接点清单",
+        "真实查词核对两端文字与语言",
+        "搜索合法顺序并逐步重放"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough rollout"
     }
   ],
   "complexity": {

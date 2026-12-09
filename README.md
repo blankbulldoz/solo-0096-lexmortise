@@ -1,6 +1,6 @@
 # 词榫 · Lexmortise
 
-词榫在浏览器编制和验收设备用的离线术语词包。选用工位样例后，可以查出多跳别名的终点，比较两份完整词包，查看重启块字节图，并导出供应商可复核的 CSV。数据为合成示例，服务仅监听本机回环地址。
+词榫在浏览器编制和验收设备用的离线术语词包。选用工位样例后，可以查出多跳别名的终点，比较两份完整词包，查看重启块字节图，导出供应商可复核的 CSV，并按工位在用包、候选包与交接点清单导出分批上线步骤。数据为合成示例，服务仅监听本机回环地址。
 
 ## 运行
 
@@ -29,6 +29,9 @@ python3 -m lexmortise.server --port 8646
 | `blocks` | `input` | 块偏移、键区间、字节数、尾签位置 |
 | `repack` | `input`，可传 `version`、`width`、`mode` | 保持词义身份的 `.lxm` 下载 |
 | `receive` | `members` | 与请求原序一致的逐件放行结果 |
+| `rollout` | `roster` | 按工位在用/候选包与交接点清单导出的逐步上线重放 |
+
+`rollout` 的清单由 `stations`（每台设备的 `line`、`current`、`candidate` 词包输入）、`handoffs`（两端设备、各自术语键、语言与 `fallback_allowed`）和可选 `restrictions.keep_open`（本班必须保持开放的交接点）组成。候选坏包只让该工位待处理，不会让整份请求失败。计划每步只更新一台设备；每步结束主线最多关闭一处交接点，独立线交接点全程开放。逐步结果都带两端真实查词文字、命中语言、术语终点与词包字节身份；关闭的交接点注明从哪一步暂停、哪些设备更新完成后恢复。无全量合法顺序时返回可推进的部分顺序，并为每台待处理设备列出卡住它的现场约束与最终可交付设备集合。
 
 ```bash
 curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
@@ -44,9 +47,12 @@ curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
 python3 -m lexmortise.walkthrough inspect
 python3 -m lexmortise.walkthrough lookup
 python3 -m lexmortise.walkthrough receive
+python3 -m lexmortise.walkthrough rollout
+python3 -m lexmortise.walkthrough rollout-lock
+python3 -m lexmortise.walkthrough rollout-deny
 ```
 
-走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。其余走查名称对应上表的操作。自动化测试延后。
+走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。其余走查名称对应上表的操作。三条上线走查共用同一份工位与交接点清单：`rollout` 重放完整顺序（两条主线交接都引用改译术语，单边先更新暂时失配，独立线只用未改术语可在等待期间上线）；`rollout-lock` 把一条主线交接标为本班必须开放，计划证明主线已无全量顺序并继续交付可独立完成的工位；`rollout-deny` 让中间工位候选为坏包并把末交接设为禁止回退，报告只安排独立线并逐台列出待处理约束。自动化测试延后。
 
 ## 字节布局
 

@@ -49,6 +49,18 @@
     {
       "workflow_id": "receive",
       "command": "python3 -m lexmortise.walkthrough receive"
+    },
+    {
+      "workflow_id": "rollout",
+      "command": "python3 -m lexmortise.walkthrough rollout"
+    },
+    {
+      "workflow_id": "rollout-lock",
+      "command": "python3 -m lexmortise.walkthrough rollout-lock"
+    },
+    {
+      "workflow_id": "rollout-deny",
+      "command": "python3 -m lexmortise.walkthrough rollout-deny"
     }
   ]
 }

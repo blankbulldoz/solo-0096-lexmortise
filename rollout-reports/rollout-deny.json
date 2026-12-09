@@ -1,0 +1,16 @@
+{
+  "complete": false,
+  "steps": [
+    "t1",
+    "t2"
+  ],
+  "delivered": [
+    "t1",
+    "t2"
+  ],
+  "pending": [
+    "s1",
+    "s2",
+    "s3"
+  ]
+}
