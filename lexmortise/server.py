@@ -7,12 +7,14 @@ from .assets import static_reply
 from .faults import Rejected
 from .intake import read_document
 from .reply import json_reply
+from . import review
 from .routes import POST, get_api
 from .transport import body, send
 
 API = '/lexmortise/api/'
 STATUSES = {'route_missing': 404, 'request_capacity': 413, 'request_timeout': 408,
-            'request_length': 400, 'request_json': 400, 'request_short': 400}
+            'request_length': 400, 'request_json': 400, 'request_short': 400,
+            'review_record_missing': 404}
 
 
 class WorkshopServer(ThreadingHTTPServer):
@@ -81,9 +83,14 @@ class Handler(BaseHTTPRequestHandler):
 def main():
     parser = ArgumentParser(description='启动词榫工位')
     parser.add_argument('--port', type=int, default=8646)
+    parser.add_argument('--review-dir', default=None,
+                        help='审阅记录落地目录（默认 ~/.lexmortise/review-records，亦可由 LEXMORTISE_REVIEW_DIR 指定）')
     args = parser.parse_args()
+    if args.review_dir:
+        review.STORE = review.ReviewStore(args.review_dir)
     with WorkshopServer(('127.0.0.1', args.port)) as server:
         print(f'词榫工位  http://127.0.0.1:{server.server_port}', flush=True)
+        print(f'审阅记录目录  {review.STORE.root}', flush=True)
         try:
             server.serve_forever()
         except KeyboardInterrupt:

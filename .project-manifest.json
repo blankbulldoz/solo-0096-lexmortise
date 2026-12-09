@@ -73,6 +73,14 @@
       ]
     },
     {
+      "id": "review-session",
+      "name": "审阅续读",
+      "owns": "审阅确认记录、跨版本证据核对、最早受影响键与持久化交接",
+      "paths": [
+        "lexmortise/review.py"
+      ]
+    },
+    {
       "id": "transport",
       "name": "本机接单",
       "owns": "有界输入、样包获取、HTTP 路由和附件输出",
@@ -303,6 +311,27 @@
         "返回逐件结论"
       ],
       "verification": "python3 -m lexmortise.walkthrough receive"
+    },
+    {
+      "id": "review",
+      "name": "审阅续读",
+      "entry": "POST /lexmortise/api/review/resume",
+      "success": "已审三元组与区间键集不变则从游标续读剩余页；有变则报最早受影响键且位置不推进",
+      "failure": "坏包 422 且游标不动；坏记录 review_record；未知记录号 404",
+      "module_ids": [
+        "review-session",
+        "projection",
+        "transport",
+        "release"
+      ],
+      "steps": [
+        "选定前缀与审阅语言并取首页实际查读",
+        "确认页并落地记录与游标",
+        "新版词包上重放全部已审证据并对齐已审区间键集",
+        "current 续读或 review_required 落到最早受影响键",
+        "换客户端凭记录文件或记录号复核"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough review"
     }
   ],
   "complexity": {

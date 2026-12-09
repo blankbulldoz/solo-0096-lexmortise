@@ -11,6 +11,7 @@ from .intake import open_bundle
 from .lookup import Lookup
 from .receiving import receive
 from .reply import download, json_reply
+from . import review
 
 
 def options(data):
@@ -40,6 +41,23 @@ def csv_request(data):
     return download(content, 'projection.csv', 'text/csv; charset=utf-8')
 
 
+def review_start_request(data):
+    return json_reply(review.start_review(review.STORE, open_bundle(data.get('input')), data))
+
+
+def review_confirm_request(data):
+    return json_reply(review.confirm_page(review.STORE, open_bundle(data.get('input')), data))
+
+
+def review_resume_request(data):
+    return json_reply(review.resume_review(review.STORE, open_bundle(data.get('input')), data))
+
+
+def review_verify_request(data):
+    bundle = open_bundle(data.get('input')) if data.get('input') is not None else None
+    return json_reply(review.verify_record(review.STORE, bundle, data))
+
+
 POST = {
     'compile': compile_request, 'repack': repack_request, 'compare': compare_request,
     'inspect': for_bundle(lambda bundle, _: describe(bundle)),
@@ -48,6 +66,10 @@ POST = {
     'coverage': for_bundle(lambda bundle, _: coverage(bundle)),
     'blocks': for_bundle(lambda bundle, _: block_map(bundle)),
     'csv': csv_request, 'receive': lambda data: json_reply(receive(data.get('members'))),
+    'review/start': review_start_request,
+    'review/confirm': review_confirm_request,
+    'review/resume': review_resume_request,
+    'review/verify': review_verify_request,
 }
 
 
@@ -58,4 +80,9 @@ def get_api(path):
         name = path.removeprefix('examples/')
         if name in CATALOG:
             return download(sample(name), name + '.lxm')
+    if path == 'review/records':
+        return json_reply(dict(records=review.STORE.list()))
+    if path.startswith('review/records/'):
+        record_id = path.removeprefix('review/records/')
+        return json_reply(review.STORE.load(record_id))
     raise Rejected('route_missing')

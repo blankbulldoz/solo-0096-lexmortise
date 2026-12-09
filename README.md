@@ -29,6 +29,12 @@ python3 -m lexmortise.server --port 8646
 | `blocks` | `input` | 块偏移、键区间、字节数、尾签位置 |
 | `repack` | `input`，可传 `version`、`width`、`mode` | 保持词义身份的 `.lxm` 下载 |
 | `receive` | `members` | 与请求原序一致的逐件放行结果 |
+| `review/start` | `input`、`prefix`、`language`，可传 `limit` | 建立审阅记录并返回首页每条键的实际查读证据 |
+| `review/confirm` | `record` 或 `record_id`、`input` | 按确认位置确认下一页，证据入记录并推进游标，返回后续页 |
+| `review/resume` | `record` 或 `record_id`、`input` | 用新版词包核对全部已审证据与已审区间，返回 `current` 续读页或 `review_required` 最早受影响键 |
+| `review/verify` | `record` 或 `record_id`，可传 `input` | 逐条复核已确认证据能否在指定词包上原样重现 |
+
+`GET examples` 返回样例目录和可编辑清单，`GET examples/<id>` 下载实际样包。`GET review/records` 列出落地记录，`GET review/records/<id>` 取回一份记录。
 
 ```bash
 curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
@@ -38,12 +44,21 @@ curl -sS http://127.0.0.1:8646/lexmortise/api/lookup \
 
 响应中的拒绝码为固定机器值。普通非法词包返回 HTTP 422。批收在批次形状合法时返回 HTTP 200，成员分别给出放行或拒绝。请求长度、并发槽和连接读超时均有上限。
 
+### 审阅续读与确认记录
+
+术语审阅按固定筛选前缀和一个选定审阅语言逐页进行。`review/start` 取前缀下前 `limit`（1–200，默认 30）个键，并对每个键执行与查词完全相同的别名解析和语言回退，把请求键、终点、实际命中语言、逐字显示文本和回退标记作为证据随首页返回；审阅者确认本页后，`review/confirm` 把这些证据写入记录并把游标推进到页末键。记录格式为 `lexmortise.review-record/1`，每次确认原子落地到状态目录（默认 `~/.lexmortise/review-records/`，可用 `--review-dir` 或环境变量 `LEXMORTISE_REVIEW_DIR` 改道），也可以把响应中的 `record` JSON 导出为文件、由另一个客户端导入后继续——服务端不保留词包字节，记录本身就是可交接的审阅凭据。
+
+两页之间另一工位交来新版词包时，用同一份记录调用 `review/resume`：服务端在同一前缀下对全部已确认键重新查读，并把“到游标键为止的前缀窗口”与记录的有序键列对齐。若所有已审键的显示文字、实际语言和终点三元组仍相同，且已审区间没有插入或删除，响应为 `status:"current"`，只返回游标之后新版的剩余页（不重新交回已审页）；若存在插入、删除或实际查读变化，响应为 `status:"review_required"`，给出 `earliest_affected_key`（按字节序最早的新增、删除或变化键）、逐条 `changes`（含旧/新证据与 `text_changed`、`language_changed`、`terminal_changed` 原因）以及从该键开始的 `restart_page`，记录游标保持不动，审阅者据此从最早受影响处重新检查。新版词包未通过整包核验时入口直接返回 422（如 `seal_mismatch`、`prefix_span`），任何位置都不推进；记录格式损坏返回 `review_record`，记录号不存在返回 404 `review_record_missing`。`review/verify` 用任意一份完整词包逐条重放已确认证据，返回 matched/mismatches，供换客户端后验收“已确认内容仍能复核”。
+
+浏览器工位新增「审阅续读」标签页：选择已核验词包、前缀和语言后开始/确认，载入新版词包并核验后即可“用当前词包核对续读”，还支持导出/导入记录 JSON 与按记录号读取。`python3 -m lexmortise.walkthrough review` 用真实 HTTP 完整复演：`workshop` 前缀 `s` 下多跳别名 `shortcut.lock`（终点在该前缀之外的 `door.lock`）随 `revision` 改译而变化、对照版只改未读的 `power.ready` 时两种不同处理；83 条长词表以 v1/原样与 v2/zlib 两种同义封装按 47 键首页交替翻到 83 条并逐页核对查读；同一份 47 键记录分别试“已审区间加一键删一键（总数与页末键不变）”（落到最早新增键 `review.long.k0000`）与“只改页末之后的 `k0050`”（准确接续并看到未审区间变化）；第二个客户端凭记录文件和记录号复核 47/47，坏包两次推进尝试均被拒且游标停在 `k0047`。
+
 ## 复演与样例
 
 ```bash
 python3 -m lexmortise.walkthrough inspect
 python3 -m lexmortise.walkthrough lookup
 python3 -m lexmortise.walkthrough receive
+python3 -m lexmortise.walkthrough review
 ```
 
 走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。其余走查名称对应上表的操作。自动化测试延后。
