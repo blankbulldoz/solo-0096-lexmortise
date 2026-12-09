@@ -48,6 +48,18 @@ python3 -m lexmortise.walkthrough receive
 
 走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。其余走查名称对应上表的操作。自动化测试延后。
 
+## 流式接收实验与设计决策
+
+设备侧慢链路预读（首块结束点上屏临时提示、尾签通过后发布正式文本）的设计决策记录在 `docs/decisions/0001-streaming-first-block-preview.md`，对比保留现有包格式的预读方案与演进供包格式方案，并给出分阶段推荐。
+
+依据的可复演实验在 `experiments/`，只用标准库、隔离模式运行：
+
+```bash
+python3 -I experiments/streaming_probe.py
+```
+
+输出区分 `[measured]`（当前代码库真实行为）与 `[derived]`（按格式极限推导的方案估算），最近一次快照保存在 `experiments/results/`。
+
 ## 字节布局
 
 整数使用大端，偏移从 0 计。首部依次为 `LXM!`、版本 u8、语言数 u8、总词条数 u16、块数 u16。语言目录依序存 u8 长度及 ASCII 标签，首项为源语言。每个块包含编码 u8（0 原样，1 zlib）、记录数 u16、展开量 u32、存储量 u32、展开 CRC32 u32，然后跟存储字节。末尾 32 字节为此前所有原始字节的 SHA-256。

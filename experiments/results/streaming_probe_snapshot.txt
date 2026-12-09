@@ -1,0 +1,256 @@
+# 流式预读复演测量（数字口径见每个条目标注）
+
+## long（版本 2，codec=1）
+[measured] 整包 29872 B，尾签起点 29840，块数 64，词条 3072
+[measured] 首个完整块结束点 = 465 B （头 16 + 块头 15 + 存储 434），仅占整包 1.557%；剩余 98.443% 抵达前无法做整包验收
+[measured] 首块展开 4260 B / 存储 434 B，首条 panel.indicator.l0000（direct）
+[measured] 截断点查词/解析行为：
+  - header_end                 @      16 B -> short_input
+  - block_header_end           @      31 B -> short_input
+  - first_complete_block_end   @     465 B -> seal_mismatch
+  - payload_without_seal       @   29840 B -> seal_mismatch
+  - full_package               @   29872 B -> accepted
+[measured] decode 可接受的最短前缀 = 29872 B （等于整包：True），即当前查词行为只在整包 + 尾签通过后成立
+[measured] Python tracemalloc 峰值：整包解析 3606863 B，仅首块预读 24364 B（量级参考）
+[measured] 篡改拦截：
+  - payload_bitflip        预读路径=compressed_stream 整包路径=seal_mismatch
+  - header_length_bitflip  预读路径=short_input      整包路径=seal_mismatch
+
+## long-legacy（版本 1，codec=0）
+[measured] 整包 276418 B，尾签起点 276386，块数 64，词条 3072
+[measured] 首个完整块结束点 = 4291 B （头 16 + 块头 15 + 存储 4260），仅占整包 1.552%；剩余 98.448% 抵达前无法做整包验收
+[measured] 首块展开 4260 B / 存储 4260 B，首条 panel.indicator.l0000（direct）
+[measured] 截断点查词/解析行为：
+  - header_end                 @      16 B -> short_input
+  - block_header_end           @      31 B -> short_input
+  - first_complete_block_end   @    4291 B -> seal_mismatch
+  - payload_without_seal       @  276386 B -> seal_mismatch
+  - full_package               @  276418 B -> accepted
+[measured] decode 可接受的最短前缀 = 276418 B （等于整包：True），即当前查词行为只在整包 + 尾签通过后成立
+[measured] Python tracemalloc 峰值：整包解析 3606807 B，仅首块预读 27723 B（量级参考）
+[measured] 篡改拦截：
+  - payload_bitflip        预读路径=block_crc        整包路径=seal_mismatch
+  - header_length_bitflip  预读路径=short_input      整包路径=seal_mismatch
+
+## 故障样本的画面收敛
+[measured] prefix（71 B）：整包 {'code': 'prefix_span', 'offset': 0, 'scope': 'expanded', 'block': 13}；预读 {'verdict': 'preview_rejected', 'code': 'prefix_span', 'offset': 0, 'scope': 'expanded', 'block': 13}
+[measured] short（333 B）：整包 {'code': 'seal_mismatch', 'offset': 301, 'scope': 'wire'}；预读 {'verdict': 'preview_ok', 'first_key': 'door.lock'}
+
+## 64 KiB 工作缓冲预算（[derived] 方案估算，非当前代码实测）
+- long: {"codec": "zlib", "zlib_window_bytes": 32768, "this_sample_stored_bytes": 434, "this_sample_expanded_bytes": 4260, "naive_full_expand_in_ram_bytes": 39133, "naive_fits_64kib": true, "scratch_spill_required_at_format_limit_bytes": 262144, "bounded_streaming_ram_estimate_bytes": 51257, "bounded_fits_64kib": true}
+- long-legacy: {"codec": "raw", "this_sample_stored_bytes": 4260, "this_sample_expanded_bytes": 4260, "naive_block_resident_bytes": 6365, "naive_fits_64kib": true, "scratch_spill_required_at_format_limit_bytes": 262144, "bounded_streaming_ram_estimate_bytes": 18489, "bounded_fits_64kib": true}
+---JSON---
+{
+  "caliber": {
+    "measured": "当前代码库真实行为，可直接复演",
+    "derived": "由 limits.py/layout.py 极限与已测常量推导的方案估算"
+  },
+  "format_limits": {
+    "MAX_FILE": 4194304,
+    "MAX_BLOCK_expanded": 262144,
+    "SEAL_SIZE": 32,
+    "zlib_window_bytes": 32768,
+    "device_work_budget_bytes": 65536
+  },
+  "long_samples": [
+    {
+      "sample": "long",
+      "geometry": {
+        "version": 2,
+        "languages": [
+          "en",
+          "zh"
+        ],
+        "header_bytes": 16,
+        "block_header_offset": 16,
+        "block_header_bytes": 15,
+        "payload_offset": 31,
+        "codec": 1,
+        "block_rows": 48,
+        "expanded": 4260,
+        "stored": 434,
+        "first_block_end": 465,
+        "total_bytes": 29872,
+        "seal_offset": 29840
+      },
+      "wire_id": "beacf68aa71c52d2cc40efd3834955b0de07908fc36ab44377b6296521381cd6",
+      "semantic_id": "611a7c4da63ac5daa3077127af943644520e819c300e2904ce467b9241f2f667",
+      "arrival_share_pct": 1.557,
+      "tail_share_pct": 98.443,
+      "truncation_verdicts": {
+        "header_end": {
+          "bytes": 16,
+          "decode_verdict": "short_input"
+        },
+        "block_header_end": {
+          "bytes": 31,
+          "decode_verdict": "short_input"
+        },
+        "first_complete_block_end": {
+          "bytes": 465,
+          "decode_verdict": "seal_mismatch"
+        },
+        "payload_without_seal": {
+          "bytes": 29840,
+          "decode_verdict": "seal_mismatch"
+        },
+        "full_package": {
+          "bytes": 29872,
+          "decode_verdict": "accepted"
+        }
+      },
+      "block0_preview": {
+        "verdict": "preview_ok",
+        "entries": 48,
+        "first_key": "panel.indicator.l0000",
+        "first_kind": "direct",
+        "first_texts": {
+          "en": "Indicator 0000 · Check the housing before switching modes."
+        }
+      },
+      "earliest_accepted_prefix_bytes": 29872,
+      "full_size_bytes": 29872,
+      "python_tracemalloc_peak": {
+        "full_decode_bytes": 3606863,
+        "block0_preflight_bytes": 24364
+      },
+      "tamper_guards": {
+        "payload_bitflip": {
+          "preview_path": "compressed_stream",
+          "full_path": "seal_mismatch"
+        },
+        "header_length_bitflip": {
+          "preview_path": "short_input",
+          "full_path": "seal_mismatch"
+        }
+      }
+    },
+    {
+      "sample": "long-legacy",
+      "geometry": {
+        "version": 1,
+        "languages": [
+          "en",
+          "zh"
+        ],
+        "header_bytes": 16,
+        "block_header_offset": 16,
+        "block_header_bytes": 15,
+        "payload_offset": 31,
+        "codec": 0,
+        "block_rows": 48,
+        "expanded": 4260,
+        "stored": 4260,
+        "first_block_end": 4291,
+        "total_bytes": 276418,
+        "seal_offset": 276386
+      },
+      "wire_id": "2a9eeff61ab4f1f4ac5d70c4f8b6fc221963d43f70a1b43647baec9b911a1f16",
+      "semantic_id": "611a7c4da63ac5daa3077127af943644520e819c300e2904ce467b9241f2f667",
+      "arrival_share_pct": 1.552,
+      "tail_share_pct": 98.448,
+      "truncation_verdicts": {
+        "header_end": {
+          "bytes": 16,
+          "decode_verdict": "short_input"
+        },
+        "block_header_end": {
+          "bytes": 31,
+          "decode_verdict": "short_input"
+        },
+        "first_complete_block_end": {
+          "bytes": 4291,
+          "decode_verdict": "seal_mismatch"
+        },
+        "payload_without_seal": {
+          "bytes": 276386,
+          "decode_verdict": "seal_mismatch"
+        },
+        "full_package": {
+          "bytes": 276418,
+          "decode_verdict": "accepted"
+        }
+      },
+      "block0_preview": {
+        "verdict": "preview_ok",
+        "entries": 48,
+        "first_key": "panel.indicator.l0000",
+        "first_kind": "direct",
+        "first_texts": {
+          "en": "Indicator 0000 · Check the housing before switching modes."
+        }
+      },
+      "earliest_accepted_prefix_bytes": 276418,
+      "full_size_bytes": 276418,
+      "python_tracemalloc_peak": {
+        "full_decode_bytes": 3606807,
+        "block0_preflight_bytes": 27723
+      },
+      "tamper_guards": {
+        "payload_bitflip": {
+          "preview_path": "block_crc",
+          "full_path": "seal_mismatch"
+        },
+        "header_length_bitflip": {
+          "preview_path": "short_input",
+          "full_path": "seal_mismatch"
+        }
+      }
+    }
+  ],
+  "fault_samples": [
+    {
+      "sample": "prefix",
+      "wire_bytes": 71,
+      "full_decode": {
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      },
+      "block0_preview": {
+        "verdict": "preview_rejected",
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      }
+    },
+    {
+      "sample": "short",
+      "wire_bytes": 333,
+      "full_decode": {
+        "code": "seal_mismatch",
+        "offset": 301,
+        "scope": "wire"
+      },
+      "block0_preview": {
+        "verdict": "preview_ok",
+        "first_key": "door.lock"
+      }
+    }
+  ],
+  "budget_estimates": {
+    "long": {
+      "codec": "zlib",
+      "zlib_window_bytes": 32768,
+      "this_sample_stored_bytes": 434,
+      "this_sample_expanded_bytes": 4260,
+      "naive_full_expand_in_ram_bytes": 39133,
+      "naive_fits_64kib": true,
+      "scratch_spill_required_at_format_limit_bytes": 262144,
+      "bounded_streaming_ram_estimate_bytes": 51257,
+      "bounded_fits_64kib": true
+    },
+    "long-legacy": {
+      "codec": "raw",
+      "this_sample_stored_bytes": 4260,
+      "this_sample_expanded_bytes": 4260,
+      "naive_block_resident_bytes": 6365,
+      "naive_fits_64kib": true,
+      "scratch_spill_required_at_format_limit_bytes": 262144,
+      "bounded_streaming_ram_estimate_bytes": 18489,
+      "bounded_fits_64kib": true
+    }
+  }
+}
