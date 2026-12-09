@@ -1,0 +1,4 @@
+.stage/
+__pycache__/
+*.py[cod]
+*.pyc

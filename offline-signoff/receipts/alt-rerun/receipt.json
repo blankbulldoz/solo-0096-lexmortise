@@ -1,0 +1,1726 @@
+{
+  "receipt_format": "lexmortise-offline-signoff/receipt-1",
+  "run_id": "alt-rerun",
+  "generated_utc": "2026-12-09T22:51:09Z",
+  "generator": {
+    "tool": "tools/signoff_run.py",
+    "python_version": "3.11.2",
+    "stdlib_only": true,
+    "service_started": false,
+    "third_party_dependencies": []
+  },
+  "material": {
+    "dir": "/workspace/offline-signoff",
+    "pinned_path": "/workspace/offline-signoff/expectations/pinned.json",
+    "pinned_sha256": "1fbf64d470f9685dbd8d2f5f22c4677a978cab075a05584b723c7880f6e0ce08",
+    "oracle_path": "/workspace/offline-signoff/tools/lxm_oracle.py",
+    "oracle_sha256": "b21aff1dd4c98abfa88eeb6a301356487b76d47f80af6e6060ff2a6915aa77de",
+    "schema_version": "1.0"
+  },
+  "candidate": {
+    "root": "/workspace",
+    "package_dir": "/workspace/lexmortise",
+    "lookup_py": "/workspace/lexmortise/lookup.py",
+    "lookup_py_sha256": "0bf718a4f515959c8f921aae9bcbcc15d175d134b5a80044f9e276299f84096c",
+    "loaded_lookup_module_file": "/workspace/lexmortise/lookup.py"
+  },
+  "batch": [
+    "legacy",
+    "workshop",
+    "fallback-source",
+    "revision",
+    "short",
+    "prefix",
+    "repack-alt"
+  ],
+  "devices": {
+    "media-archive": {
+      "label_zh": "介质原件归档设备",
+      "rule": "只承认与可信原件锚点逐字节一致的介质；重封件即使词义相同也拒绝归档。",
+      "evidence_dependencies": [
+        "structure",
+        "byte_identity"
+      ]
+    },
+    "repack-allowed": {
+      "label_zh": "允许换封装（旧版转封）设备",
+      "rule": "允许旧版转封装机；以独立词义身份一致和关键术语实际显示的文字/语言/终点证据签收。",
+      "evidence_dependencies": [
+        "structure",
+        "semantic_identity",
+        "endpoint",
+        "hit_language",
+        "display_text",
+        "fallback_flag"
+      ]
+    }
+  },
+  "anchors": {
+    "approved_original_member": "legacy",
+    "original_byte_sha256": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+    "approved_baseline_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+    "equivalent_repack_members": [
+      "workshop",
+      "repack-alt"
+    ]
+  },
+  "members": {
+    "legacy": {
+      "role": "approved_old_original",
+      "role_zh": "已认可旧封装·介质原件锚点"
+    },
+    "workshop": {
+      "role": "approved_new_encapsulation",
+      "role_zh": "已认可新封装·同义合法重封"
+    },
+    "fallback-source": {
+      "role": "same_text_but_source_language_probe",
+      "role_zh": "同文但实际使用源语言的合法包"
+    },
+    "revision": {
+      "role": "translation_changed_negative_control",
+      "role_zh": "改译包·词义负控样件"
+    },
+    "short": {
+      "role": "truncated_rejection_sample",
+      "role_zh": "short·尾部截断拒绝样件"
+    },
+    "prefix": {
+      "role": "prefix_span_rejection_sample",
+      "role_zh": "prefix·块首前缀越界拒绝样件"
+    },
+    "repack-alt": {
+      "role": "fresh_semantic_equal_byte_different_repack",
+      "role_zh": "末轮重封件·词义一致字节不同"
+    }
+  },
+  "source_language_for": {
+    "legacy": "en",
+    "workshop": "en",
+    "fallback-source": "en",
+    "revision": "en",
+    "short": "?",
+    "prefix": "?",
+    "repack-alt": "en"
+  },
+  "identity": {
+    "legacy": {
+      "file": "fixtures/approved/legacy.lxm",
+      "role_zh": "已认可旧封装·介质原件锚点",
+      "role": "approved_old_original",
+      "size": 398,
+      "wire_sha256": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+      "byte_pin_match": true,
+      "structure_valid": true,
+      "oracle_error": null,
+      "candidate_error": null,
+      "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "pinned_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "candidate_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "candidate_wire_id": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+      "semantic_triple_match": true,
+      "candidate_describe": {
+        "version": 1,
+        "bytes": 398,
+        "rows": 7,
+        "block_count": 4,
+        "languages": [
+          "en",
+          "zh",
+          "ja"
+        ],
+        "wire_id": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+        "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe"
+      },
+      "version": 1,
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ]
+    },
+    "workshop": {
+      "file": "fixtures/approved/workshop.lxm",
+      "role_zh": "已认可新封装·同义合法重封",
+      "role": "approved_new_encapsulation",
+      "size": 338,
+      "wire_sha256": "bcbc7f7d8a5aa672d3d7a8b8e1d2d3bce9534d1e1bc85c89e092f04cc20de255",
+      "byte_pin_match": true,
+      "structure_valid": true,
+      "oracle_error": null,
+      "candidate_error": null,
+      "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "pinned_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "candidate_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "candidate_wire_id": "bcbc7f7d8a5aa672d3d7a8b8e1d2d3bce9534d1e1bc85c89e092f04cc20de255",
+      "semantic_triple_match": true,
+      "candidate_describe": {
+        "version": 2,
+        "bytes": 338,
+        "rows": 7,
+        "block_count": 2,
+        "languages": [
+          "en",
+          "zh",
+          "ja"
+        ],
+        "wire_id": "bcbc7f7d8a5aa672d3d7a8b8e1d2d3bce9534d1e1bc85c89e092f04cc20de255",
+        "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe"
+      },
+      "version": 2,
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ]
+    },
+    "fallback-source": {
+      "file": "fixtures/drills/fallback-source.lxm",
+      "role_zh": "同文但实际使用源语言的合法包",
+      "role": "same_text_but_source_language_probe",
+      "size": 199,
+      "wire_sha256": "5e3adde44e0ce63e321c50dcb6c8ec4544494187ea1399bdea5fb1bfbe9a6fa9",
+      "byte_pin_match": true,
+      "structure_valid": true,
+      "oracle_error": null,
+      "candidate_error": null,
+      "semantic_id": "9aa5ff827440b8bbfb5f45264d25c955815cc0127f988a31821d43337e63037c",
+      "pinned_semantic_id": "9aa5ff827440b8bbfb5f45264d25c955815cc0127f988a31821d43337e63037c",
+      "candidate_semantic_id": "9aa5ff827440b8bbfb5f45264d25c955815cc0127f988a31821d43337e63037c",
+      "candidate_wire_id": "5e3adde44e0ce63e321c50dcb6c8ec4544494187ea1399bdea5fb1bfbe9a6fa9",
+      "semantic_triple_match": true,
+      "candidate_describe": {
+        "version": 2,
+        "bytes": 199,
+        "rows": 4,
+        "block_count": 1,
+        "languages": [
+          "en",
+          "zh"
+        ],
+        "wire_id": "5e3adde44e0ce63e321c50dcb6c8ec4544494187ea1399bdea5fb1bfbe9a6fa9",
+        "semantic_id": "9aa5ff827440b8bbfb5f45264d25c955815cc0127f988a31821d43337e63037c"
+      },
+      "version": 2,
+      "languages": [
+        "en",
+        "zh"
+      ]
+    },
+    "revision": {
+      "file": "fixtures/drills/revision.lxm",
+      "role_zh": "改译包·词义负控样件",
+      "role": "translation_changed_negative_control",
+      "size": 342,
+      "wire_sha256": "9eea060937e30403682a04e0b1e9a83f22eb94dbb42d184b2196721995ad88ae",
+      "byte_pin_match": true,
+      "structure_valid": true,
+      "oracle_error": null,
+      "candidate_error": null,
+      "semantic_id": "bdc18b66aab29e24b2fbaa61206342201943e4a2825bf008e6870397ce9efd1a",
+      "pinned_semantic_id": "bdc18b66aab29e24b2fbaa61206342201943e4a2825bf008e6870397ce9efd1a",
+      "candidate_semantic_id": "bdc18b66aab29e24b2fbaa61206342201943e4a2825bf008e6870397ce9efd1a",
+      "candidate_wire_id": "9eea060937e30403682a04e0b1e9a83f22eb94dbb42d184b2196721995ad88ae",
+      "semantic_triple_match": true,
+      "candidate_describe": {
+        "version": 2,
+        "bytes": 342,
+        "rows": 7,
+        "block_count": 2,
+        "languages": [
+          "en",
+          "zh",
+          "ja"
+        ],
+        "wire_id": "9eea060937e30403682a04e0b1e9a83f22eb94dbb42d184b2196721995ad88ae",
+        "semantic_id": "bdc18b66aab29e24b2fbaa61206342201943e4a2825bf008e6870397ce9efd1a"
+      },
+      "version": 2,
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ]
+    },
+    "short": {
+      "file": "fixtures/drills/short.lxm",
+      "role_zh": "short·尾部截断拒绝样件",
+      "role": "truncated_rejection_sample",
+      "size": 333,
+      "wire_sha256": "4bdb8fe8201345df5e96e7c575b4588916bc9d9b8ccbb084d46bf4bd49a4d516",
+      "byte_pin_match": true,
+      "structure_valid": false,
+      "oracle_error": {
+        "code": "seal_mismatch",
+        "offset": 301,
+        "scope": "wire"
+      },
+      "candidate_error": {
+        "code": "seal_mismatch",
+        "offset": 301,
+        "scope": "wire"
+      },
+      "semantic_id": null,
+      "pinned_semantic_id": null,
+      "candidate_semantic_id": null,
+      "candidate_wire_id": null,
+      "semantic_triple_match": false,
+      "candidate_describe": null,
+      "version": null,
+      "languages": null
+    },
+    "prefix": {
+      "file": "fixtures/drills/prefix.lxm",
+      "role_zh": "prefix·块首前缀越界拒绝样件",
+      "role": "prefix_span_rejection_sample",
+      "size": 71,
+      "wire_sha256": "7e36c8b68da9239efcbe3206ad009b454dd6da233f48330597f8604ee993e995",
+      "byte_pin_match": true,
+      "structure_valid": false,
+      "oracle_error": {
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      },
+      "candidate_error": {
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      },
+      "semantic_id": null,
+      "pinned_semantic_id": null,
+      "candidate_semantic_id": null,
+      "candidate_wire_id": null,
+      "semantic_triple_match": false,
+      "candidate_describe": null,
+      "version": null,
+      "languages": null
+    },
+    "repack-alt": {
+      "file": "fixtures/reruns/repack-alt.lxm",
+      "role_zh": "末轮重封件·词义一致字节不同",
+      "role": "fresh_semantic_equal_byte_different_repack",
+      "size": 304,
+      "wire_sha256": "11cf75ee8cf60c4d9cd2bf178ff49b57b50ccc4b35bbc41a7ca53afa596643fa",
+      "byte_pin_match": true,
+      "structure_valid": true,
+      "oracle_error": null,
+      "candidate_error": null,
+      "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "pinned_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "candidate_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "candidate_wire_id": "11cf75ee8cf60c4d9cd2bf178ff49b57b50ccc4b35bbc41a7ca53afa596643fa",
+      "semantic_triple_match": true,
+      "candidate_describe": {
+        "version": 2,
+        "bytes": 304,
+        "rows": 7,
+        "block_count": 1,
+        "languages": [
+          "en",
+          "zh",
+          "ja"
+        ],
+        "wire_id": "11cf75ee8cf60c4d9cd2bf178ff49b57b50ccc4b35bbc41a7ca53afa596643fa",
+        "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe"
+      },
+      "version": 2,
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ]
+    }
+  },
+  "scenario_results": [
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-door-zh",
+      "key": "door.lock",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "门已锁定"
+      },
+      "oracle_actual": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-shortcut-zh",
+      "key": "shortcut.lock",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "门已锁定"
+      },
+      "oracle_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-shortcut-ja-source-fallback",
+      "key": "shortcut.lock",
+      "requested_language": "ja",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "en",
+        "fallback": true,
+        "text": "Door locked"
+      },
+      "oracle_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "candidate_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-power-ready-ja-direct",
+      "key": "power.ready",
+      "requested_language": "ja",
+      "expected": {
+        "terminal": "power.ready",
+        "hit_language": "ja",
+        "fallback": false,
+        "text": "電源準備完了"
+      },
+      "oracle_actual": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-power-wait-zh-source-fallback",
+      "key": "power.wait",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "power.wait",
+        "hit_language": "en",
+        "fallback": true,
+        "text": "Waiting for power"
+      },
+      "oracle_actual": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "candidate_actual": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-sensor-wake-zh",
+      "key": "sensor.wake",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "sensor.wake",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "唤醒传感器"
+      },
+      "oracle_actual": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-status-alias-en",
+      "key": "status.secure",
+      "requested_language": "en",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "en",
+        "fallback": false,
+        "text": "Door locked"
+      },
+      "oracle_actual": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-door-zh",
+      "key": "door.lock",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "门已锁定"
+      },
+      "oracle_actual": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-shortcut-zh",
+      "key": "shortcut.lock",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "门已锁定"
+      },
+      "oracle_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-shortcut-ja-source-fallback",
+      "key": "shortcut.lock",
+      "requested_language": "ja",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "en",
+        "fallback": true,
+        "text": "Door locked"
+      },
+      "oracle_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "candidate_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-power-ready-ja-direct",
+      "key": "power.ready",
+      "requested_language": "ja",
+      "expected": {
+        "terminal": "power.ready",
+        "hit_language": "ja",
+        "fallback": false,
+        "text": "電源準備完了"
+      },
+      "oracle_actual": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-power-wait-zh-source-fallback",
+      "key": "power.wait",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "power.wait",
+        "hit_language": "en",
+        "fallback": true,
+        "text": "Waiting for power"
+      },
+      "oracle_actual": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "candidate_actual": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-sensor-wake-zh",
+      "key": "sensor.wake",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "sensor.wake",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "唤醒传感器"
+      },
+      "oracle_actual": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-status-alias-en",
+      "key": "status.secure",
+      "requested_language": "en",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "en",
+        "fallback": false,
+        "text": "Door locked"
+      },
+      "oracle_actual": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-term-zh-source-fallback",
+      "key": "fallback.term",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "fallback.term",
+        "hit_language": "en",
+        "fallback": true,
+        "text": "Calibrate before use."
+      },
+      "oracle_actual": {
+        "key": "fallback.term",
+        "terminal": "fallback.term",
+        "language": "en",
+        "text": "Calibrate before use.",
+        "fallback": true
+      },
+      "candidate_actual": {
+        "key": "fallback.term",
+        "terminal": "fallback.term",
+        "language": "en",
+        "text": "Calibrate before use.",
+        "fallback": true
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": {
+        "mutation_target": true,
+        "misreport_as": {
+          "hit_language": "zh",
+          "fallback": false
+        }
+      },
+      "note": null
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-direct-zh",
+      "key": "probe.direct",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "probe.direct",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "校准完成"
+      },
+      "oracle_actual": {
+        "key": "probe.direct",
+        "terminal": "probe.direct",
+        "language": "zh",
+        "text": "校准完成",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "probe.direct",
+        "terminal": "probe.direct",
+        "language": "zh",
+        "text": "校准完成",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-alias-zh",
+      "key": "probe.alias",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "probe.direct",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "校准完成"
+      },
+      "oracle_actual": {
+        "key": "probe.alias",
+        "terminal": "probe.direct",
+        "language": "zh",
+        "text": "校准完成",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "probe.alias",
+        "terminal": "probe.direct",
+        "language": "zh",
+        "text": "校准完成",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-sameglyph-zh-direct-slot",
+      "key": "probe.sameglyph",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "probe.sameglyph",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "Lexmortise"
+      },
+      "oracle_actual": {
+        "key": "probe.sameglyph",
+        "terminal": "probe.sameglyph",
+        "language": "zh",
+        "text": "Lexmortise",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "probe.sameglyph",
+        "terminal": "probe.sameglyph",
+        "language": "zh",
+        "text": "Lexmortise",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": "两个语言槽文字逐字相同，但 zh 是真实直接词条；语言归属由槽位/解析决定，不能由文字推断。"
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-term-en-source-direct",
+      "key": "fallback.term",
+      "requested_language": "en",
+      "expected": {
+        "terminal": "fallback.term",
+        "hit_language": "en",
+        "fallback": false,
+        "text": "Calibrate before use."
+      },
+      "oracle_actual": {
+        "key": "fallback.term",
+        "terminal": "fallback.term",
+        "language": "en",
+        "text": "Calibrate before use.",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "fallback.term",
+        "terminal": "fallback.term",
+        "language": "en",
+        "text": "Calibrate before use.",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "revision",
+      "scenario_id": "rev-door-zh-changed",
+      "key": "door.lock",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "门锁已闭合"
+      },
+      "oracle_actual": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门锁已闭合",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门锁已闭合",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "revision",
+      "scenario_id": "rev-shortcut-zh-follows-change",
+      "key": "shortcut.lock",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "门锁已闭合"
+      },
+      "oracle_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门锁已闭合",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门锁已闭合",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "repack-alt",
+      "scenario_id": "core-door-zh",
+      "key": "door.lock",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "门已锁定"
+      },
+      "oracle_actual": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "repack-alt",
+      "scenario_id": "core-shortcut-zh",
+      "key": "shortcut.lock",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "门已锁定"
+      },
+      "oracle_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "repack-alt",
+      "scenario_id": "core-shortcut-ja-source-fallback",
+      "key": "shortcut.lock",
+      "requested_language": "ja",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "en",
+        "fallback": true,
+        "text": "Door locked"
+      },
+      "oracle_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "candidate_actual": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "repack-alt",
+      "scenario_id": "core-power-ready-ja-direct",
+      "key": "power.ready",
+      "requested_language": "ja",
+      "expected": {
+        "terminal": "power.ready",
+        "hit_language": "ja",
+        "fallback": false,
+        "text": "電源準備完了"
+      },
+      "oracle_actual": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "repack-alt",
+      "scenario_id": "core-power-wait-zh-source-fallback",
+      "key": "power.wait",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "power.wait",
+        "hit_language": "en",
+        "fallback": true,
+        "text": "Waiting for power"
+      },
+      "oracle_actual": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "candidate_actual": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "repack-alt",
+      "scenario_id": "core-sensor-wake-zh",
+      "key": "sensor.wake",
+      "requested_language": "zh",
+      "expected": {
+        "terminal": "sensor.wake",
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "唤醒传感器"
+      },
+      "oracle_actual": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    },
+    {
+      "member_id": "repack-alt",
+      "scenario_id": "core-status-alias-en",
+      "key": "status.secure",
+      "requested_language": "en",
+      "expected": {
+        "terminal": "door.lock",
+        "hit_language": "en",
+        "fallback": false,
+        "text": "Door locked"
+      },
+      "oracle_actual": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "candidate_actual": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "candidate_error": null,
+      "oracle_error": null,
+      "oracle_matches_pin": true,
+      "candidate_matches_pin": true,
+      "oracle_candidate_agree": true,
+      "drill": null,
+      "note": null
+    }
+  ],
+  "findings": [],
+  "device_matrix": {
+    "media-archive": {
+      "label_zh": "介质原件归档设备",
+      "rule": "只承认与可信原件锚点逐字节一致的介质；重封件即使词义相同也拒绝归档。",
+      "cells": {
+        "legacy": {
+          "decision": "accept",
+          "reason_code": "original_byte_identity_verified",
+          "basis": {
+            "sha256": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+            "matches_pinned_original": true
+          },
+          "expected_decision": "accept",
+          "matches_pinned_expected": true
+        },
+        "workshop": {
+          "decision": "reject",
+          "reason_code": "byte_identity_mismatch",
+          "basis": {
+            "member_sha256": "bcbc7f7d8a5aa672d3d7a8b8e1d2d3bce9534d1e1bc85c89e092f04cc20de255",
+            "archived_original_sha256": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+            "note": "重封件字节不同于介质原件；归档设备只收原件。"
+          },
+          "expected_decision": "reject",
+          "matches_pinned_expected": true
+        },
+        "fallback-source": {
+          "decision": "accept",
+          "reason_code": "own_original_byte_identity_verified",
+          "basis": {
+            "sha256": "5e3adde44e0ce63e321c50dcb6c8ec4544494187ea1399bdea5fb1bfbe9a6fa9",
+            "matches_member_pin": true
+          },
+          "expected_decision": "accept",
+          "matches_pinned_expected": true
+        },
+        "revision": {
+          "decision": "accept",
+          "reason_code": "own_original_byte_identity_verified",
+          "basis": {
+            "sha256": "9eea060937e30403682a04e0b1e9a83f22eb94dbb42d184b2196721995ad88ae",
+            "matches_member_pin": true
+          },
+          "expected_decision": "accept",
+          "matches_pinned_expected": true
+        },
+        "short": {
+          "decision": "reject",
+          "reason_code": "structure_invalid",
+          "basis": {
+            "oracle_error": {
+              "code": "seal_mismatch",
+              "offset": 301,
+              "scope": "wire"
+            },
+            "pinned_expected_error": {
+              "code": "seal_mismatch",
+              "offset": 301,
+              "scope": "wire"
+            }
+          },
+          "expected_decision": "reject",
+          "matches_pinned_expected": true
+        },
+        "prefix": {
+          "decision": "reject",
+          "reason_code": "structure_invalid",
+          "basis": {
+            "oracle_error": {
+              "code": "prefix_span",
+              "offset": 0,
+              "scope": "expanded",
+              "block": 13
+            },
+            "pinned_expected_error": {
+              "code": "prefix_span",
+              "offset": 0,
+              "scope": "expanded",
+              "block": 13
+            }
+          },
+          "expected_decision": "reject",
+          "matches_pinned_expected": true
+        },
+        "repack-alt": {
+          "decision": "reject",
+          "reason_code": "byte_identity_mismatch",
+          "basis": {
+            "member_sha256": "11cf75ee8cf60c4d9cd2bf178ff49b57b50ccc4b35bbc41a7ca53afa596643fa",
+            "archived_original_sha256": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+            "note": "重封件字节不同于介质原件；归档设备只收原件。"
+          },
+          "expected_decision": "reject",
+          "matches_pinned_expected": true
+        }
+      }
+    },
+    "repack-allowed": {
+      "label_zh": "允许换封装（旧版转封）设备",
+      "rule": "允许旧版转封装机；以独立词义身份一致和关键术语实际显示的文字/语言/终点证据签收。",
+      "cells": {
+        "legacy": {
+          "decision": "accept",
+          "reason_code": "semantic_identity_and_display_verified",
+          "basis": {
+            "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+            "matches_approved_baseline": true
+          },
+          "expected_decision": "accept",
+          "matches_pinned_expected": true
+        },
+        "workshop": {
+          "decision": "accept",
+          "reason_code": "semantic_identity_and_display_verified",
+          "basis": {
+            "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+            "matches_approved_baseline": true
+          },
+          "expected_decision": "accept",
+          "matches_pinned_expected": true
+        },
+        "fallback-source": {
+          "decision": "accept",
+          "reason_code": "independent_semantic_and_display_verified",
+          "basis": {
+            "semantic_id": "9aa5ff827440b8bbfb5f45264d25c955815cc0127f988a31821d43337e63037c",
+            "matches_member_pin": true
+          },
+          "expected_decision": "accept",
+          "matches_pinned_expected": true
+        },
+        "revision": {
+          "decision": "reject",
+          "reason_code": "semantic_identity_drift",
+          "basis": {
+            "member_semantic_id": "bdc18b66aab29e24b2fbaa61206342201943e4a2825bf008e6870397ce9efd1a",
+            "baseline_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+            "oracle_diff": {
+              "identical": false,
+              "language_contract_changed": false,
+              "totals": {
+                "added": 0,
+                "removed": 0,
+                "changed": 1,
+                "identical": 6
+              },
+              "changes": [
+                {
+                  "key": "door.lock",
+                  "kind": "changed",
+                  "text_changes": {
+                    "zh": {
+                      "baseline": "门已锁定",
+                      "member": "门锁已闭合"
+                    }
+                  },
+                  "target_before": null,
+                  "target_after": null
+                }
+              ]
+            },
+            "declared_drift": {
+              "baseline_member": "workshop",
+              "changes": [
+                {
+                  "key": "door.lock",
+                  "language": "zh",
+                  "baseline_text": "门已锁定",
+                  "member_text": "门锁已闭合"
+                }
+              ]
+            }
+          },
+          "expected_decision": "reject",
+          "matches_pinned_expected": true
+        },
+        "short": {
+          "decision": "reject",
+          "reason_code": "structure_invalid",
+          "basis": {
+            "oracle_error": {
+              "code": "seal_mismatch",
+              "offset": 301,
+              "scope": "wire"
+            },
+            "pinned_expected_error": {
+              "code": "seal_mismatch",
+              "offset": 301,
+              "scope": "wire"
+            }
+          },
+          "expected_decision": "reject",
+          "matches_pinned_expected": true
+        },
+        "prefix": {
+          "decision": "reject",
+          "reason_code": "structure_invalid",
+          "basis": {
+            "oracle_error": {
+              "code": "prefix_span",
+              "offset": 0,
+              "scope": "expanded",
+              "block": 13
+            },
+            "pinned_expected_error": {
+              "code": "prefix_span",
+              "offset": 0,
+              "scope": "expanded",
+              "block": 13
+            }
+          },
+          "expected_decision": "reject",
+          "matches_pinned_expected": true
+        },
+        "repack-alt": {
+          "decision": "accept",
+          "reason_code": "independent_semantic_and_display_verified",
+          "basis": {
+            "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+            "matches_member_pin": true
+          },
+          "expected_decision": "accept",
+          "matches_pinned_expected": true
+        }
+      }
+    }
+  },
+  "candidate_batch_receive": [
+    {
+      "offset": 0,
+      "members": [
+        {
+          "accepted": true,
+          "bundle": {
+            "version": 1,
+            "bytes": 398,
+            "rows": 7,
+            "block_count": 4,
+            "languages": [
+              "en",
+              "zh",
+              "ja"
+            ],
+            "wire_id": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+            "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe"
+          }
+        },
+        {
+          "accepted": true,
+          "bundle": {
+            "version": 2,
+            "bytes": 338,
+            "rows": 7,
+            "block_count": 2,
+            "languages": [
+              "en",
+              "zh",
+              "ja"
+            ],
+            "wire_id": "bcbc7f7d8a5aa672d3d7a8b8e1d2d3bce9534d1e1bc85c89e092f04cc20de255",
+            "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe"
+          }
+        },
+        {
+          "accepted": true,
+          "bundle": {
+            "version": 2,
+            "bytes": 199,
+            "rows": 4,
+            "block_count": 1,
+            "languages": [
+              "en",
+              "zh"
+            ],
+            "wire_id": "5e3adde44e0ce63e321c50dcb6c8ec4544494187ea1399bdea5fb1bfbe9a6fa9",
+            "semantic_id": "9aa5ff827440b8bbfb5f45264d25c955815cc0127f988a31821d43337e63037c"
+          }
+        },
+        {
+          "accepted": true,
+          "bundle": {
+            "version": 2,
+            "bytes": 342,
+            "rows": 7,
+            "block_count": 2,
+            "languages": [
+              "en",
+              "zh",
+              "ja"
+            ],
+            "wire_id": "9eea060937e30403682a04e0b1e9a83f22eb94dbb42d184b2196721995ad88ae",
+            "semantic_id": "bdc18b66aab29e24b2fbaa61206342201943e4a2825bf008e6870397ce9efd1a"
+          }
+        }
+      ]
+    },
+    {
+      "offset": 4,
+      "members": [
+        {
+          "accepted": false,
+          "error": {
+            "code": "seal_mismatch",
+            "offset": 301,
+            "scope": "wire"
+          }
+        },
+        {
+          "accepted": false,
+          "error": {
+            "code": "prefix_span",
+            "offset": 0,
+            "scope": "expanded",
+            "block": 13
+          }
+        },
+        {
+          "accepted": true,
+          "bundle": {
+            "version": 2,
+            "bytes": 304,
+            "rows": 7,
+            "block_count": 1,
+            "languages": [
+              "en",
+              "zh",
+              "ja"
+            ],
+            "wire_id": "11cf75ee8cf60c4d9cd2bf178ff49b57b50ccc4b35bbc41a7ca53afa596643fa",
+            "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe"
+          }
+        }
+      ]
+    }
+  ],
+  "runtime_repack": {
+    "source_member": "legacy",
+    "source_sha256": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+    "options": {
+      "version": 2,
+      "width": 8,
+      "mode": "zlib"
+    },
+    "produced_size": 304,
+    "produced_sha256": "11cf75ee8cf60c4d9cd2bf178ff49b57b50ccc4b35bbc41a7ca53afa596643fa",
+    "pinned_repack_alt_sha256": "11cf75ee8cf60c4d9cd2bf178ff49b57b50ccc4b35bbc41a7ca53afa596643fa",
+    "matches_pinned_repack_alt": true,
+    "oracle_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+    "matches_approved_baseline_semantic": true,
+    "byte_differs_from_anchor": true
+  },
+  "summary": {
+    "headline_zh": "全部核对通过：两类设备结论与独立固定期望一致。",
+    "affected_device_profiles": [],
+    "unaffected_device_conclusions": [
+      {
+        "profile": "media-archive",
+        "member_id": "legacy",
+        "decision": "accept",
+        "reason_code": "original_byte_identity_verified"
+      },
+      {
+        "profile": "media-archive",
+        "member_id": "workshop",
+        "decision": "reject",
+        "reason_code": "byte_identity_mismatch"
+      },
+      {
+        "profile": "media-archive",
+        "member_id": "fallback-source",
+        "decision": "accept",
+        "reason_code": "own_original_byte_identity_verified"
+      },
+      {
+        "profile": "media-archive",
+        "member_id": "revision",
+        "decision": "accept",
+        "reason_code": "own_original_byte_identity_verified"
+      },
+      {
+        "profile": "media-archive",
+        "member_id": "short",
+        "decision": "reject",
+        "reason_code": "structure_invalid"
+      },
+      {
+        "profile": "media-archive",
+        "member_id": "prefix",
+        "decision": "reject",
+        "reason_code": "structure_invalid"
+      },
+      {
+        "profile": "media-archive",
+        "member_id": "repack-alt",
+        "decision": "reject",
+        "reason_code": "byte_identity_mismatch"
+      },
+      {
+        "profile": "repack-allowed",
+        "member_id": "legacy",
+        "decision": "accept",
+        "reason_code": "semantic_identity_and_display_verified"
+      },
+      {
+        "profile": "repack-allowed",
+        "member_id": "workshop",
+        "decision": "accept",
+        "reason_code": "semantic_identity_and_display_verified"
+      },
+      {
+        "profile": "repack-allowed",
+        "member_id": "fallback-source",
+        "decision": "accept",
+        "reason_code": "independent_semantic_and_display_verified"
+      },
+      {
+        "profile": "repack-allowed",
+        "member_id": "revision",
+        "decision": "reject",
+        "reason_code": "semantic_identity_drift"
+      },
+      {
+        "profile": "repack-allowed",
+        "member_id": "short",
+        "decision": "reject",
+        "reason_code": "structure_invalid"
+      },
+      {
+        "profile": "repack-allowed",
+        "member_id": "prefix",
+        "decision": "reject",
+        "reason_code": "structure_invalid"
+      },
+      {
+        "profile": "repack-allowed",
+        "member_id": "repack-alt",
+        "decision": "accept",
+        "reason_code": "independent_semantic_and_display_verified"
+      }
+    ],
+    "scenario_pass": 28,
+    "scenario_total": 28
+  },
+  "gate": {
+    "status": "pass",
+    "exit_code": 0,
+    "counts": {
+      "members": 7,
+      "scenarios": 28,
+      "scenario_candidate_pass": 28,
+      "scenario_oracle_pass": 28,
+      "device_cells": 14,
+      "device_cells_match": 14,
+      "findings": 0
+    }
+  }
+}

@@ -1,0 +1,662 @@
+{
+  "pack": "lexmortise-offline-signoff",
+  "schema_version": "1.0",
+  "purpose": "离线工位签收：独立于待签收程序固定的期望值与可重复验收步骤",
+  "independence_declaration": "本文件中的 byte_sha256/semantic_id/error 坐标由 tools/lxm_oracle.py （不导入 lexmortise 的独立标准库实现）从随包 .lxm 字节计算；scenarios.expected 为发布前人工固定的术语约定。验收器 signoff_run.py 只读本文件，不调用候选程序生成期望值。",
+  "oracle_tool": "tools/lxm_oracle.py",
+  "devices": {
+    "media-archive": {
+      "label_zh": "介质原件归档设备",
+      "rule": "只承认与可信原件锚点逐字节一致的介质；重封件即使词义相同也拒绝归档。",
+      "evidence_dependencies": [
+        "structure",
+        "byte_identity"
+      ]
+    },
+    "repack-allowed": {
+      "label_zh": "允许换封装（旧版转封）设备",
+      "rule": "允许旧版转封装机；以独立词义身份一致和关键术语实际显示的文字/语言/终点证据签收。",
+      "evidence_dependencies": [
+        "structure",
+        "semantic_identity",
+        "endpoint",
+        "hit_language",
+        "display_text",
+        "fallback_flag"
+      ]
+    }
+  },
+  "anchors": {
+    "approved_original_member": "legacy",
+    "original_byte_sha256": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+    "approved_baseline_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+    "equivalent_repack_members": [
+      "workshop",
+      "repack-alt"
+    ]
+  },
+  "batches": {
+    "core": [
+      "legacy",
+      "workshop",
+      "fallback-source",
+      "revision",
+      "short",
+      "prefix"
+    ],
+    "rerun": [
+      "legacy",
+      "workshop",
+      "fallback-source",
+      "revision",
+      "short",
+      "prefix",
+      "repack-alt"
+    ]
+  },
+  "members": {
+    "legacy": {
+      "id": "legacy",
+      "file": "fixtures/approved/legacy.lxm",
+      "role": "approved_old_original",
+      "role_zh": "已认可旧封装·介质原件锚点",
+      "drill_note": "已经认可的新旧封装之一：旧版 v1 原样重启块（width=2），作为介质原件归档锚点。",
+      "archive_policy": {
+        "mode": "original_anchor",
+        "expected_decision": "accept",
+        "reason_code": "original_byte_identity_verified"
+      },
+      "repack_policy": {
+        "mode": "baseline_equivalence",
+        "expected_decision": "accept",
+        "reason_code": "semantic_identity_and_display_verified"
+      },
+      "byte_sha256": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+      "size": 398,
+      "scenarios": [
+        {
+          "id": "core-door-zh",
+          "key": "door.lock",
+          "language": "zh",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "门已锁定"
+          }
+        },
+        {
+          "id": "core-shortcut-zh",
+          "key": "shortcut.lock",
+          "language": "zh",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "门已锁定"
+          }
+        },
+        {
+          "id": "core-shortcut-ja-source-fallback",
+          "key": "shortcut.lock",
+          "language": "ja",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "en",
+            "fallback": true,
+            "text": "Door locked"
+          }
+        },
+        {
+          "id": "core-power-ready-ja-direct",
+          "key": "power.ready",
+          "language": "ja",
+          "expected": {
+            "terminal": "power.ready",
+            "hit_language": "ja",
+            "fallback": false,
+            "text": "電源準備完了"
+          }
+        },
+        {
+          "id": "core-power-wait-zh-source-fallback",
+          "key": "power.wait",
+          "language": "zh",
+          "expected": {
+            "terminal": "power.wait",
+            "hit_language": "en",
+            "fallback": true,
+            "text": "Waiting for power"
+          }
+        },
+        {
+          "id": "core-sensor-wake-zh",
+          "key": "sensor.wake",
+          "language": "zh",
+          "expected": {
+            "terminal": "sensor.wake",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "唤醒传感器"
+          }
+        },
+        {
+          "id": "core-status-alias-en",
+          "key": "status.secure",
+          "language": "en",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "en",
+            "fallback": false,
+            "text": "Door locked"
+          }
+        }
+      ],
+      "structure_valid": true,
+      "version": 1,
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ],
+      "rows": 7,
+      "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "oracle_block_count": 4,
+      "candidate_semantic_id_at_authoring": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "candidate_wire_id_at_authoring": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556"
+    },
+    "workshop": {
+      "id": "workshop",
+      "file": "fixtures/approved/workshop.lxm",
+      "role": "approved_new_encapsulation",
+      "role_zh": "已认可新封装·同义合法重封",
+      "drill_note": "已经认可的新旧封装之一：新版 v2 封装（width=4，auto 存储），与 legacy 词义身份相同、字节不同，即同义合法重封。",
+      "archive_policy": {
+        "mode": "repack_against_anchor",
+        "expected_decision": "reject",
+        "reason_code": "byte_identity_mismatch"
+      },
+      "repack_policy": {
+        "mode": "baseline_equivalence",
+        "expected_decision": "accept",
+        "reason_code": "semantic_identity_and_display_verified"
+      },
+      "byte_sha256": "bcbc7f7d8a5aa672d3d7a8b8e1d2d3bce9534d1e1bc85c89e092f04cc20de255",
+      "size": 338,
+      "scenarios": [
+        {
+          "id": "core-door-zh",
+          "key": "door.lock",
+          "language": "zh",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "门已锁定"
+          }
+        },
+        {
+          "id": "core-shortcut-zh",
+          "key": "shortcut.lock",
+          "language": "zh",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "门已锁定"
+          }
+        },
+        {
+          "id": "core-shortcut-ja-source-fallback",
+          "key": "shortcut.lock",
+          "language": "ja",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "en",
+            "fallback": true,
+            "text": "Door locked"
+          }
+        },
+        {
+          "id": "core-power-ready-ja-direct",
+          "key": "power.ready",
+          "language": "ja",
+          "expected": {
+            "terminal": "power.ready",
+            "hit_language": "ja",
+            "fallback": false,
+            "text": "電源準備完了"
+          }
+        },
+        {
+          "id": "core-power-wait-zh-source-fallback",
+          "key": "power.wait",
+          "language": "zh",
+          "expected": {
+            "terminal": "power.wait",
+            "hit_language": "en",
+            "fallback": true,
+            "text": "Waiting for power"
+          }
+        },
+        {
+          "id": "core-sensor-wake-zh",
+          "key": "sensor.wake",
+          "language": "zh",
+          "expected": {
+            "terminal": "sensor.wake",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "唤醒传感器"
+          }
+        },
+        {
+          "id": "core-status-alias-en",
+          "key": "status.secure",
+          "language": "en",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "en",
+            "fallback": false,
+            "text": "Door locked"
+          }
+        }
+      ],
+      "structure_valid": true,
+      "version": 2,
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ],
+      "rows": 7,
+      "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "oracle_block_count": 2,
+      "candidate_semantic_id_at_authoring": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "candidate_wire_id_at_authoring": "bcbc7f7d8a5aa672d3d7a8b8e1d2d3bce9534d1e1bc85c89e092f04cc20de255"
+    },
+    "fallback-source": {
+      "id": "fallback-source",
+      "file": "fixtures/drills/fallback-source.lxm",
+      "role": "same_text_but_source_language_probe",
+      "role_zh": "同文但实际使用源语言的合法包",
+      "drill_note": "合法包：fallback.term 仅有源语言 en 文本；zh 请求按规范回退到 en，显示文字与源文相同但实际命中语言是源语言。",
+      "archive_policy": {
+        "mode": "self_pinned_original",
+        "expected_decision": "accept",
+        "reason_code": "own_original_byte_identity_verified"
+      },
+      "repack_policy": {
+        "mode": "own_semantic_and_evidence",
+        "expected_decision": "accept",
+        "reason_code": "independent_semantic_and_display_verified"
+      },
+      "byte_sha256": "5e3adde44e0ce63e321c50dcb6c8ec4544494187ea1399bdea5fb1bfbe9a6fa9",
+      "size": 199,
+      "scenarios": [
+        {
+          "id": "fb-term-zh-source-fallback",
+          "key": "fallback.term",
+          "language": "zh",
+          "expected": {
+            "terminal": "fallback.term",
+            "hit_language": "en",
+            "fallback": true,
+            "text": "Calibrate before use."
+          },
+          "drill": {
+            "mutation_target": true,
+            "misreport_as": {
+              "hit_language": "zh",
+              "fallback": false
+            }
+          }
+        },
+        {
+          "id": "fb-direct-zh",
+          "key": "probe.direct",
+          "language": "zh",
+          "expected": {
+            "terminal": "probe.direct",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "校准完成"
+          }
+        },
+        {
+          "id": "fb-alias-zh",
+          "key": "probe.alias",
+          "language": "zh",
+          "expected": {
+            "terminal": "probe.direct",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "校准完成"
+          }
+        },
+        {
+          "id": "fb-sameglyph-zh-direct-slot",
+          "key": "probe.sameglyph",
+          "language": "zh",
+          "expected": {
+            "terminal": "probe.sameglyph",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "Lexmortise"
+          },
+          "note": "两个语言槽文字逐字相同，但 zh 是真实直接词条；语言归属由槽位/解析决定，不能由文字推断。"
+        },
+        {
+          "id": "fb-term-en-source-direct",
+          "key": "fallback.term",
+          "language": "en",
+          "expected": {
+            "terminal": "fallback.term",
+            "hit_language": "en",
+            "fallback": false,
+            "text": "Calibrate before use."
+          }
+        }
+      ],
+      "structure_valid": true,
+      "version": 2,
+      "languages": [
+        "en",
+        "zh"
+      ],
+      "rows": 4,
+      "semantic_id": "9aa5ff827440b8bbfb5f45264d25c955815cc0127f988a31821d43337e63037c",
+      "oracle_block_count": 1,
+      "candidate_semantic_id_at_authoring": "9aa5ff827440b8bbfb5f45264d25c955815cc0127f988a31821d43337e63037c",
+      "candidate_wire_id_at_authoring": "5e3adde44e0ce63e321c50dcb6c8ec4544494187ea1399bdea5fb1bfbe9a6fa9"
+    },
+    "revision": {
+      "id": "revision",
+      "file": "fixtures/drills/revision.lxm",
+      "role": "translation_changed_negative_control",
+      "role_zh": "改译包·词义负控样件",
+      "drill_note": "改译包：door.lock 的 zh 译文由“门已锁定”改为“门锁已闭合”，词义身份偏离认可基线。",
+      "archive_policy": {
+        "mode": "self_pinned_original",
+        "expected_decision": "accept",
+        "reason_code": "own_original_byte_identity_verified"
+      },
+      "repack_policy": {
+        "mode": "baseline_equivalence",
+        "expected_decision": "reject",
+        "reason_code": "semantic_identity_drift"
+      },
+      "drift_declaration": {
+        "baseline_member": "workshop",
+        "changes": [
+          {
+            "key": "door.lock",
+            "language": "zh",
+            "baseline_text": "门已锁定",
+            "member_text": "门锁已闭合"
+          }
+        ]
+      },
+      "byte_sha256": "9eea060937e30403682a04e0b1e9a83f22eb94dbb42d184b2196721995ad88ae",
+      "size": 342,
+      "scenarios": [
+        {
+          "id": "rev-door-zh-changed",
+          "key": "door.lock",
+          "language": "zh",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "门锁已闭合"
+          }
+        },
+        {
+          "id": "rev-shortcut-zh-follows-change",
+          "key": "shortcut.lock",
+          "language": "zh",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "门锁已闭合"
+          }
+        }
+      ],
+      "structure_valid": true,
+      "version": 2,
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ],
+      "rows": 7,
+      "semantic_id": "bdc18b66aab29e24b2fbaa61206342201943e4a2825bf008e6870397ce9efd1a",
+      "oracle_block_count": 2,
+      "candidate_semantic_id_at_authoring": "bdc18b66aab29e24b2fbaa61206342201943e4a2825bf008e6870397ce9efd1a",
+      "candidate_wire_id_at_authoring": "9eea060937e30403682a04e0b1e9a83f22eb94dbb42d184b2196721995ad88ae"
+    },
+    "short": {
+      "id": "short",
+      "file": "fixtures/drills/short.lxm",
+      "role": "truncated_rejection_sample",
+      "role_zh": "short·尾部截断拒绝样件",
+      "drill_note": "short：workshop 末尾被截去 5 字节，整包尾签校验失败。",
+      "expected_error": {
+        "code": "seal_mismatch",
+        "offset": 301,
+        "scope": "wire"
+      },
+      "archive_policy": {
+        "mode": "structure_gate",
+        "expected_decision": "reject",
+        "reason_code": "structure_invalid"
+      },
+      "repack_policy": {
+        "mode": "structure_gate",
+        "expected_decision": "reject",
+        "reason_code": "structure_invalid"
+      },
+      "byte_sha256": "4bdb8fe8201345df5e96e7c575b4588916bc9d9b8ccbb084d46bf4bd49a4d516",
+      "size": 333,
+      "scenarios": [],
+      "structure_valid": false,
+      "oracle_error": {
+        "code": "seal_mismatch",
+        "offset": 301,
+        "scope": "wire"
+      },
+      "candidate_error_at_authoring": {
+        "code": "seal_mismatch",
+        "offset": 301,
+        "scope": "wire"
+      }
+    },
+    "prefix": {
+      "id": "prefix",
+      "file": "fixtures/drills/prefix.lxm",
+      "role": "prefix_span_rejection_sample",
+      "role_zh": "prefix·块首前缀越界拒绝样件",
+      "drill_note": "prefix：尾签、块 CRC 与 zlib 流均完整，但块首前缀长度 1 越过空前键（prefix_span）。",
+      "expected_error": {
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      },
+      "archive_policy": {
+        "mode": "structure_gate",
+        "expected_decision": "reject",
+        "reason_code": "structure_invalid"
+      },
+      "repack_policy": {
+        "mode": "structure_gate",
+        "expected_decision": "reject",
+        "reason_code": "structure_invalid"
+      },
+      "byte_sha256": "7e36c8b68da9239efcbe3206ad009b454dd6da233f48330597f8604ee993e995",
+      "size": 71,
+      "scenarios": [],
+      "structure_valid": false,
+      "oracle_error": {
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      },
+      "candidate_error_at_authoring": {
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      }
+    },
+    "repack-alt": {
+      "id": "repack-alt",
+      "file": "fixtures/reruns/repack-alt.lxm",
+      "role": "fresh_semantic_equal_byte_different_repack",
+      "role_zh": "末轮重封件·词义一致字节不同",
+      "drill_note": "末轮重封件：由已认可旧封装 legacy（v1/raw/width2）经待签收程序 repack 为 v2/zlib/width8；词义身份与基线相同、字节不同。",
+      "archive_policy": {
+        "mode": "repack_against_anchor",
+        "expected_decision": "reject",
+        "reason_code": "byte_identity_mismatch"
+      },
+      "repack_policy": {
+        "mode": "own_semantic_and_evidence",
+        "expected_decision": "accept",
+        "reason_code": "independent_semantic_and_display_verified"
+      },
+      "byte_sha256": "11cf75ee8cf60c4d9cd2bf178ff49b57b50ccc4b35bbc41a7ca53afa596643fa",
+      "size": 304,
+      "scenarios": [
+        {
+          "id": "core-door-zh",
+          "key": "door.lock",
+          "language": "zh",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "门已锁定"
+          }
+        },
+        {
+          "id": "core-shortcut-zh",
+          "key": "shortcut.lock",
+          "language": "zh",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "门已锁定"
+          }
+        },
+        {
+          "id": "core-shortcut-ja-source-fallback",
+          "key": "shortcut.lock",
+          "language": "ja",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "en",
+            "fallback": true,
+            "text": "Door locked"
+          }
+        },
+        {
+          "id": "core-power-ready-ja-direct",
+          "key": "power.ready",
+          "language": "ja",
+          "expected": {
+            "terminal": "power.ready",
+            "hit_language": "ja",
+            "fallback": false,
+            "text": "電源準備完了"
+          }
+        },
+        {
+          "id": "core-power-wait-zh-source-fallback",
+          "key": "power.wait",
+          "language": "zh",
+          "expected": {
+            "terminal": "power.wait",
+            "hit_language": "en",
+            "fallback": true,
+            "text": "Waiting for power"
+          }
+        },
+        {
+          "id": "core-sensor-wake-zh",
+          "key": "sensor.wake",
+          "language": "zh",
+          "expected": {
+            "terminal": "sensor.wake",
+            "hit_language": "zh",
+            "fallback": false,
+            "text": "唤醒传感器"
+          }
+        },
+        {
+          "id": "core-status-alias-en",
+          "key": "status.secure",
+          "language": "en",
+          "expected": {
+            "terminal": "door.lock",
+            "hit_language": "en",
+            "fallback": false,
+            "text": "Door locked"
+          }
+        }
+      ],
+      "structure_valid": true,
+      "version": 2,
+      "languages": [
+        "en",
+        "zh",
+        "ja"
+      ],
+      "rows": 7,
+      "semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "oracle_block_count": 1,
+      "candidate_semantic_id_at_authoring": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "candidate_wire_id_at_authoring": "11cf75ee8cf60c4d9cd2bf178ff49b57b50ccc4b35bbc41a7ca53afa596643fa"
+    }
+  },
+  "mutation_drill": {
+    "name": "single_source_fallback_misreported_as_direct",
+    "target_member": "fallback-source",
+    "target_scenario": "fb-term-zh-source-fallback",
+    "inject": {
+      "tool": "tools/inject_fault.py",
+      "mutation": "在暂存副本的 lexmortise/lookup.py 中，仅对 key=fallback.term、language=zh 且确为源语言回退的结果改写 language=zh、fallback=false；文本、键、终点与全部字节身份不变。"
+    },
+    "required_finding": {
+      "kind": "language_fallback_misreported_as_direct",
+      "affected_devices": [
+        "repack-allowed"
+      ],
+      "affected_member": "fallback-source",
+      "affected_term": "fallback.term",
+      "requested_language": "zh",
+      "expected_language": "en",
+      "expected_fallback": true,
+      "candidate_reported_language": "zh",
+      "candidate_reported_fallback": false
+    },
+    "must_remain_green": [
+      "core-door-zh",
+      "core-shortcut-zh",
+      "core-shortcut-ja-source-fallback",
+      "core-power-ready-ja-direct",
+      "core-power-wait-zh-source-fallback",
+      "core-sensor-wake-zh",
+      "core-status-alias-en",
+      "fb-direct-zh",
+      "fb-alias-zh",
+      "fb-sameglyph-zh-direct-slot",
+      "fb-term-en-source-direct",
+      "rev-door-zh-changed",
+      "rev-shortcut-zh-follows-change"
+    ]
+  }
+}

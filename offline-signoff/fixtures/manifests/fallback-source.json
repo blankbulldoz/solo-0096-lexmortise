@@ -1,0 +1,29 @@
+{
+  "languages": ["en", "zh"],
+  "entries": [
+    {
+      "key": "fallback.term",
+      "texts": {
+        "en": "Calibrate before use."
+      }
+    },
+    {
+      "key": "probe.direct",
+      "texts": {
+        "en": "Calibration complete",
+        "zh": "校准完成"
+      }
+    },
+    {
+      "key": "probe.alias",
+      "target": "probe.direct"
+    },
+    {
+      "key": "probe.sameglyph",
+      "texts": {
+        "en": "Lexmortise",
+        "zh": "Lexmortise"
+      }
+    }
+  ]
+}

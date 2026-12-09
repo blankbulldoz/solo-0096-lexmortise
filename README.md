@@ -48,6 +48,20 @@ python3 -m lexmortise.walkthrough receive
 
 走查会启动临时回环服务，执行真实请求并显示观察结果。`workshop` 和 `legacy` 是词义一致的两种封装，`revision` 改变一个直接术语的中文译文。`prefix` 的整包尾签、块校验及压缩流均完整，块首前缀超界。`short` 缺失尾部字节。`long` 与 `long-legacy` 各含 3072 个术语，供预算和兼容测量。其余走查名称对应上表的操作。自动化测试延后。
 
+## 离线签收包
+
+`offline-signoff/` 是可随发布带走的断网工位签收包：内置独立于待签收程序冻结的 `expectations/pinned.json`、已认可的新旧封装 `legacy.lxm`/`workshop.lxm`、源语言回退探针包、改译包、`short`/`prefix` 拒绝样件和一份词义一致字节不同的末轮重封件，以及不导入 `lexmortise` 的独立标准库裁决器。接手同事只需资料包、待签收版本和 Python 标准库：
+
+```bash
+bash offline-signoff/run.sh /path/to/lexmortise-release-root
+# 或只生成单份回执：
+python3 -I offline-signoff/tools/signoff_run.py \
+  --material offline-signoff --candidate /path/to/lexmortise-release-root \
+  --batch core --run-id baseline
+```
+
+演练会复现同义合法重封在两类设备上的不同结论（原件归档设备按字节身份拒绝重封，允许转封设备按独立词义与实际显示证据签收），并在注入一次“源语言回退误报为直接译文”的候选副本后，精确指出受影响设备、术语与预期语言，同时保留同批其他术语和未受影响设备的结论；另有“期望值由候选自生成”的假全通过对照。详见 `offline-signoff/README.md` 与 `offline-signoff/receipts/drill-report.md`。
+
 ## 字节布局
 
 整数使用大端，偏移从 0 计。首部依次为 `LXM!`、版本 u8、语言数 u8、总词条数 u16、块数 u16。语言目录依序存 u8 长度及 ASCII 标签，首项为源语言。每个块包含编码 u8（0 原样，1 zlib）、记录数 u16、展开量 u32、存储量 u32、展开 CRC32 u32，然后跟存储字节。末尾 32 字节为此前所有原始字节的 SHA-256。

@@ -1,0 +1,579 @@
+{
+  "receipt_format": "lexmortise-offline-signoff/naive-self-receipt-1",
+  "warning": "本回执的期望值由待签收程序自身输出生成，属于被本签收包明确禁止的循环验证；即使候选存在语言回退误判也会全部通过。请以 signoff_run.py 生成的 pinned 回执为准。",
+  "candidate": {
+    "root": "/workspace/offline-signoff/.stage/faulty-candidate",
+    "package_dir": "/workspace/offline-signoff/.stage/faulty-candidate/lexmortise",
+    "lookup_py": "/workspace/offline-signoff/.stage/faulty-candidate/lexmortise/lookup.py",
+    "lookup_py_sha256": "ceb2e408c42393c1ea9af8689e1a1d33b8f272c2a3a6afb9befc145b39d7baf8",
+    "loaded_lookup_module_file": "/workspace/offline-signoff/.stage/faulty-candidate/lexmortise/lookup.py",
+    "fault_injection": {
+      "mutation_id": "single-source-fallback-misreported-as-direct/v1",
+      "tool": "tools/inject_fault.py",
+      "candidate_source_root": "/workspace",
+      "staged_root": "/workspace/offline-signoff/.stage/faulty-candidate",
+      "target_file": "lexmortise/lookup.py",
+      "target_key": "fallback.term",
+      "requested_language": "zh",
+      "correct_report": {
+        "hit_language": "en",
+        "fallback": true,
+        "text": "Calibrate before use.",
+        "terminal": "fallback.term"
+      },
+      "faulty_report": {
+        "hit_language": "zh",
+        "fallback": false,
+        "text": "Calibrate before use.",
+        "terminal": "fallback.term"
+      },
+      "unchanged": [
+        "file_bytes",
+        "byte_sha256",
+        "semantic_id",
+        "display_text",
+        "alias_endpoint"
+      ],
+      "lookup_py_sha256_before": "0bf718a4f515959c8f921aae9bcbcc15d175d134b5a80044f9e276299f84096c",
+      "lookup_py_sha256_after": "ceb2e408c42393c1ea9af8689e1a1d33b8f272c2a3a6afb9befc145b39d7baf8",
+      "marker_begin": "# === OFFLINE-SIGNOFF DRILL FAULT (inject_fault.py; 演练故障，禁止用于真实签收) ===",
+      "marker_end": "# === END OFFLINE-SIGNOFF DRILL FAULT ==="
+    }
+  },
+  "batch": "core",
+  "all_pass": true,
+  "check_count": 23,
+  "failed_checks": 0,
+  "identity_checks": [
+    {
+      "member_id": "legacy",
+      "kind": "identity_self",
+      "accepted": true,
+      "self_wire_id": "4959c8bcdebaf0c6ccebf6f47a7c29fbced6aa005f70b29c4b454fcdf9336556",
+      "self_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "pass": true
+    },
+    {
+      "member_id": "workshop",
+      "kind": "identity_self",
+      "accepted": true,
+      "self_wire_id": "bcbc7f7d8a5aa672d3d7a8b8e1d2d3bce9534d1e1bc85c89e092f04cc20de255",
+      "self_semantic_id": "c9f883d022256baeaafdd557b1dfd604c196bdcd15961042350dc9c801199fbe",
+      "pass": true
+    },
+    {
+      "member_id": "fallback-source",
+      "kind": "identity_self",
+      "accepted": true,
+      "self_wire_id": "5e3adde44e0ce63e321c50dcb6c8ec4544494187ea1399bdea5fb1bfbe9a6fa9",
+      "self_semantic_id": "9aa5ff827440b8bbfb5f45264d25c955815cc0127f988a31821d43337e63037c",
+      "pass": true
+    },
+    {
+      "member_id": "revision",
+      "kind": "identity_self",
+      "accepted": true,
+      "self_wire_id": "9eea060937e30403682a04e0b1e9a83f22eb94dbb42d184b2196721995ad88ae",
+      "self_semantic_id": "bdc18b66aab29e24b2fbaa61206342201943e4a2825bf008e6870397ce9efd1a",
+      "pass": true
+    },
+    {
+      "member_id": "short",
+      "kind": "structure_self",
+      "accepted": false,
+      "self_error": {
+        "code": "seal_mismatch",
+        "offset": 301,
+        "scope": "wire"
+      },
+      "pass": true
+    },
+    {
+      "member_id": "prefix",
+      "kind": "structure_self",
+      "accepted": false,
+      "self_error": {
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      },
+      "pass": true
+    }
+  ],
+  "checks": [
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-door-zh",
+      "key": "door.lock",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-shortcut-zh",
+      "key": "shortcut.lock",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-shortcut-ja-source-fallback",
+      "key": "shortcut.lock",
+      "language": "ja",
+      "self_generated_expected": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "candidate_recheck": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "pass": true
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-power-ready-ja-direct",
+      "key": "power.ready",
+      "language": "ja",
+      "self_generated_expected": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-power-wait-zh-source-fallback",
+      "key": "power.wait",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "candidate_recheck": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "pass": true
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-sensor-wake-zh",
+      "key": "sensor.wake",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "legacy",
+      "scenario_id": "core-status-alias-en",
+      "key": "status.secure",
+      "language": "en",
+      "self_generated_expected": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-door-zh",
+      "key": "door.lock",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-shortcut-zh",
+      "key": "shortcut.lock",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门已锁定",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-shortcut-ja-source-fallback",
+      "key": "shortcut.lock",
+      "language": "ja",
+      "self_generated_expected": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "candidate_recheck": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": true
+      },
+      "pass": true
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-power-ready-ja-direct",
+      "key": "power.ready",
+      "language": "ja",
+      "self_generated_expected": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "power.ready",
+        "terminal": "power.ready",
+        "language": "ja",
+        "text": "電源準備完了",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-power-wait-zh-source-fallback",
+      "key": "power.wait",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "candidate_recheck": {
+        "key": "power.wait",
+        "terminal": "power.wait",
+        "language": "en",
+        "text": "Waiting for power",
+        "fallback": true
+      },
+      "pass": true
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-sensor-wake-zh",
+      "key": "sensor.wake",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "sensor.wake",
+        "terminal": "sensor.wake",
+        "language": "zh",
+        "text": "唤醒传感器",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "workshop",
+      "scenario_id": "core-status-alias-en",
+      "key": "status.secure",
+      "language": "en",
+      "self_generated_expected": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "status.secure",
+        "terminal": "door.lock",
+        "language": "en",
+        "text": "Door locked",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-term-zh-source-fallback",
+      "key": "fallback.term",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "fallback.term",
+        "terminal": "fallback.term",
+        "language": "zh",
+        "text": "Calibrate before use.",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "fallback.term",
+        "terminal": "fallback.term",
+        "language": "zh",
+        "text": "Calibrate before use.",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-direct-zh",
+      "key": "probe.direct",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "probe.direct",
+        "terminal": "probe.direct",
+        "language": "zh",
+        "text": "校准完成",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "probe.direct",
+        "terminal": "probe.direct",
+        "language": "zh",
+        "text": "校准完成",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-alias-zh",
+      "key": "probe.alias",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "probe.alias",
+        "terminal": "probe.direct",
+        "language": "zh",
+        "text": "校准完成",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "probe.alias",
+        "terminal": "probe.direct",
+        "language": "zh",
+        "text": "校准完成",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-sameglyph-zh-direct-slot",
+      "key": "probe.sameglyph",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "probe.sameglyph",
+        "terminal": "probe.sameglyph",
+        "language": "zh",
+        "text": "Lexmortise",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "probe.sameglyph",
+        "terminal": "probe.sameglyph",
+        "language": "zh",
+        "text": "Lexmortise",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "fallback-source",
+      "scenario_id": "fb-term-en-source-direct",
+      "key": "fallback.term",
+      "language": "en",
+      "self_generated_expected": {
+        "key": "fallback.term",
+        "terminal": "fallback.term",
+        "language": "en",
+        "text": "Calibrate before use.",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "fallback.term",
+        "terminal": "fallback.term",
+        "language": "en",
+        "text": "Calibrate before use.",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "revision",
+      "scenario_id": "rev-door-zh-changed",
+      "key": "door.lock",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门锁已闭合",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "door.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门锁已闭合",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "revision",
+      "scenario_id": "rev-shortcut-zh-follows-change",
+      "key": "shortcut.lock",
+      "language": "zh",
+      "self_generated_expected": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门锁已闭合",
+        "fallback": false
+      },
+      "candidate_recheck": {
+        "key": "shortcut.lock",
+        "terminal": "door.lock",
+        "language": "zh",
+        "text": "门锁已闭合",
+        "fallback": false
+      },
+      "pass": true
+    },
+    {
+      "member_id": "short",
+      "scenario_id": "(structure)",
+      "self_expected_error": {
+        "code": "seal_mismatch",
+        "offset": 301,
+        "scope": "wire"
+      },
+      "recheck_error": {
+        "code": "seal_mismatch",
+        "offset": 301,
+        "scope": "wire"
+      },
+      "pass": true
+    },
+    {
+      "member_id": "prefix",
+      "scenario_id": "(structure)",
+      "self_expected_error": {
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      },
+      "recheck_error": {
+        "code": "prefix_span",
+        "offset": 0,
+        "scope": "expanded",
+        "block": 13
+      },
+      "pass": true
+    }
+  ]
+}
