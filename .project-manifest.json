@@ -73,6 +73,14 @@
       ]
     },
     {
+      "id": "budget",
+      "name": "预算子包裁剪",
+      "owns": "必选/可选优先顺序、别名整条链闭合、共享依赖去重、按最终下载字节的上限贪心与跳过清单",
+      "paths": [
+        "lexmortise/subpack.py"
+      ]
+    },
+    {
       "id": "transport",
       "name": "本机接单",
       "owns": "有界输入、样包获取、HTTP 路由和附件输出",
@@ -303,6 +311,26 @@
         "返回逐件结论"
       ],
       "verification": "python3 -m lexmortise.walkthrough receive"
+    },
+    {
+      "id": "subpack",
+      "name": "预算子包",
+      "entry": "POST /lexmortise/api/subpack",
+      "success": "固定预算下靠前独立项因超额跳过、靠后共享链条目保留；两种同义封装下载子包键集与词义身份一致；长表 512 键五次中位耗时不超过 2 秒",
+      "failure": "必选闭合超过字节上限或来源词包未通过核验时给出原因且无附件",
+      "module_ids": [
+        "budget",
+        "release",
+        "meaning",
+        "transport"
+      ],
+      "steps": [
+        "核验来源整包",
+        "闭合全部必选键的引用链并按最终线长核对预算",
+        "按给定顺序试算可选项，超额跳过且继续后续项",
+        "编码子包、复读并返回附件与依赖/跳过清单"
+      ],
+      "verification": "python3 -m lexmortise.walkthrough subpack"
     }
   ],
   "complexity": {

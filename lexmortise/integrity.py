@@ -27,3 +27,7 @@ def fingerprint(languages, entries):
 
 def block_crc(data):
     return crc32(data)
+
+
+def sha256_hex(data):
+    return hashlib.sha256(data).hexdigest()

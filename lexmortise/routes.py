@@ -11,6 +11,7 @@ from .intake import open_bundle
 from .lookup import Lookup
 from .receiving import receive
 from .reply import download, json_reply
+from .subpack import plan_request
 
 
 def options(data):
@@ -40,6 +41,16 @@ def csv_request(data):
     return download(content, 'projection.csv', 'text/csv; charset=utf-8')
 
 
+def subpack_request(data):
+    plan = plan_request(data, open_bundle)
+    # Default contract is a JSON report that carries the base64 attachment and
+    # the dependency/skip lists.  Callers that only want the raw .lxm file can
+    # opt into the same attachment style as compile/csv.
+    if data.get('as_attachment') is True or data.get('download') is True or data.get('format') == 'lxm':
+        return download(plan.wire, plan.report['filename'])
+    return json_reply(plan.report)
+
+
 POST = {
     'compile': compile_request, 'repack': repack_request, 'compare': compare_request,
     'inspect': for_bundle(lambda bundle, _: describe(bundle)),
@@ -48,6 +59,13 @@ POST = {
     'coverage': for_bundle(lambda bundle, _: coverage(bundle)),
     'blocks': for_bundle(lambda bundle, _: block_map(bundle)),
     'csv': csv_request, 'receive': lambda data: json_reply(receive(data.get('members'))),
+    'subpack': subpack_request,
+    'export_subpack': subpack_request,
+    'subpack_export': subpack_request,
+    'budget_subpack': subpack_request,
+    'budget_export': subpack_request,
+    'subset': subpack_request,
+    'export_subset': subpack_request,
 }
 
 

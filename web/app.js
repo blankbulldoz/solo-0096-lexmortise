@@ -1,11 +1,14 @@
 const api = '/lexmortise/api/';
 const get = id => document.getElementById(id);
-const names = {prefix_span:'块内前缀越界', seal_mismatch:'末尾完整性校验失败', alias_cycle:'别名成环', alias_missing:'别名目标缺失', requested_language:'词包未声明该语言', short_input:'字节未收齐', packing_options:'存储模式与版本不兼容', input_capacity:'输入超过 4 MiB', key_syntax:'术语键格式不正确', block_capacity:'块超出容量', block_count:'块数量超出容量', route_missing:'入口不存在'};
+const names = {prefix_span:'块内前缀越界', seal_mismatch:'末尾完整性校验失败', alias_cycle:'别名成环', alias_missing:'别名目标缺失', requested_language:'词包未声明该语言', short_input:'字节未收齐', packing_options:'存储模式与版本不兼容', input_capacity:'输入超过 4 MiB', key_syntax:'术语键格式不正确', block_capacity:'块超出容量', block_count:'块数量超出容量', route_missing:'入口不存在', budget_shape:'字节上限应为整数', key_list_shape:'键列表格式不正确', key_missing:'词包中没有该键', selection_empty:'没有可导出的键', required_over_budget:'必选闭包超出字节上限'};
 let source = null;
 let epoch = 0;
 let actionId = 0;
 
 function errorText(error) {
+  if (error && error.code === 'required_over_budget' && error.bytes !== undefined) {
+    return `必选闭合已达 ${error.bytes} 字节，超过上限 ${error.budget} 字节（超额 ${error.overflow}）；已给出原因且不生成附件。`;
+  }
   const label = names[error.code] || (error.code ? `请求被拒绝（${error.code}）` : error.message || '连接失败');
   if (error.offset === undefined) return label;
   return `${label} · ${error.scope === 'expanded' ? `块 ${error.block} 内第` : '字节'} ${error.offset}`;
@@ -62,6 +65,44 @@ function grid(headings, rows) {
     }
   }
   get('result').replaceChildren(table);
+}
+
+function appendGrid(title, headings, rows) {
+  if (!rows.length) return;
+  const wrap = document.createElement('div');
+  wrap.style.marginBottom = '14px';
+  const caption = document.createElement('p');
+  caption.className = 'subpack-note';
+  caption.textContent = title;
+  const table = document.createElement('table');
+  const head = table.createTHead().insertRow();
+  for (const heading of headings) {
+    const cell = document.createElement('th');
+    cell.textContent = heading;
+    head.append(cell);
+  }
+  const body = table.createTBody();
+  for (const values of rows) {
+    const row = body.insertRow();
+    for (const value of values) {
+      const cell = document.createElement('td');
+      cell.textContent = value ?? '—';
+      row.append(cell);
+    }
+  }
+  wrap.append(caption, table);
+  get('result').append(wrap);
+}
+
+function splitKeys(text) {
+  return String(text || '').split(/[\s,，;；、]+/).map(item => item.trim()).filter(Boolean);
+}
+
+function base64ToBlob(base64, mime) {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return new Blob([bytes], {type: mime || 'application/octet-stream'});
 }
 
 async function inspect() {
@@ -122,6 +163,32 @@ function render(op, data) {
   } else if (op === 'receive') {
     message = `已逐件判断 ${data.members.length} 份输入。`;
     grid(['次序', '结论', '说明'], data.members.map((item, i) => [i + 1, item.accepted ? '放行' : '拒绝', item.accepted ? `${item.bundle.rows} 个术语` : errorText(item.error)]));
+  } else if (op === 'subpack') {
+    save(base64ToBlob(data.wire, 'application/octet-stream'), data.filename || 'subpack.lxm');
+    message = `子包已下载：保留 ${data.count} 个键、实际 ${data.bytes} 字节；随选带入依赖 ${data.dependencies.length} 个；因空间不足跳过 ${data.skipped_count} 项。`;
+    const summary = document.createElement('dl');
+    fields(summary, [['字节上限', `${data.budget} 字节`], ['最终下载', `${data.bytes} 字节`], ['保留键数', data.count], ['必选闭合', `${data.required.closure.length} 键 / ${data.required.bytes} 字节`], ['词义身份', data.semantic_id.slice(0, 16) + '…']]);
+    get('result').append(summary);
+    appendGrid('逐项决策（必选先行，可选按序尝试，超额后仍继续）',
+      ['请求键', '角色', '结论', '整条引用链', '候选字节', '说明'],
+      data.decisions.map(d => [
+        d.key,
+        d.role === 'required' ? '必选' : '可选',
+        d.status === 'selected' ? '保留' : d.status === 'already_included' ? '已在闭合中' : '跳过',
+        (d.chain || []).join(' → '),
+        d.candidate_bytes ?? d.bytes ?? '—',
+        d.status === 'skipped' ? `超过上限 ${d.overflow} 字节`
+          : d.status === 'already_included' ? '已随必选或先前选中项带入，共享依赖只计一次'
+          : d.role === 'required' ? '必选闭合，整条链保留'
+          : `保留，本次新增：${d.added.length ? d.added.join('、') : '无'}`
+      ]));
+    appendGrid('随选中项带入的依赖',
+      ['依赖键', '类型', '由哪些选中项带入', '共享'],
+      data.dependencies.map(d => [d.key, d.kind === 'terminal' ? '直接终点' : '别名', d.brought_by.join('、'), d.shared ? '是（只计一次）' : '否']));
+    appendGrid('因空间不足跳过的项',
+      ['键', '原因', '候选字节', '上限', '超额'],
+      data.skipped.map(s => [s.key, '空间不足', s.candidate_bytes, s.budget, s.overflow]));
+    appendGrid('最终子包键集（字典序，下载附件可直接核验）', ['键'], data.selected.map(key => [key]));
   } else {
     save(data, op === 'csv' ? 'projection.csv' : op === 'compile' ? 'compiled.lxm' : 'repacked.lxm');
     message = `开始下载 ${data.size} 字节。`;
@@ -149,6 +216,11 @@ async function operate(event) {
     if (['lookup', 'csv'].includes(op)) data.language = form.get('language');
     if (op === 'lookup') data.key = form.get('key');
     if (op === 'browse') data.prefix = form.get('prefix');
+    if (op === 'subpack') {
+      data.required = splitKeys(form.get('required'));
+      data.optional = splitKeys(form.get('optional'));
+      data.budget = Number(form.get('budget'));
+    }
     if (op === 'receive') data.members = form.getAll('member').map(sample => ({sample}));
     if (['compile', 'repack'].includes(op)) Object.assign(data, {version: Number(form.get('version')), width: Number(form.get('width')), mode: form.get('mode')});
     if (op === 'compile') {
